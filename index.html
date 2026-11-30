@@ -1235,9 +1235,9 @@
         subscribeToOnlineRoom(code);
         showToast(`ルーム ${code} を作成しました！`);
       } catch (err) {
-        console.error(err);
-        showToast('ルーム作成に失敗しました');
-      } finally {
+        console.error('ルーム作成エラー:', err);
+        showToast('エラー: ' + err.code + ' / ' + err.message);
+　　　　} finally {
         btn.disabled = false;
         btn.textContent = '＋ 新しいルームを作る';
       }
