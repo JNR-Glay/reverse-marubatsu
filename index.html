@@ -1,0 +1,3197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>反転マルバツ 9×9（4人対戦・オンライン対応）</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'M PLUS Rounded 1c', 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #fdf2f8 100%);
+      min-height: 100vh;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      70% { transform: scale(1.14); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes flipSpin {
+      0% { transform: perspective(400px) rotateY(0deg) scale(1); }
+      50% { transform: perspective(400px) rotateY(90deg) scale(1.22); }
+      100% { transform: perspective(400px) rotateY(0deg) scale(1); }
+    }
+
+    @keyframes magnetPull {
+      0% { transform: scale(1.28); background-color: #ede9fe; }
+      60% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shieldDeflect {
+      0%, 100% { transform: scale(1); }
+      35% { transform: scale(1.15); box-shadow: 0 0 18px #f59e0b; }
+    }
+
+    @keyframes winPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75); }
+      50% { transform: scale(1.06); box-shadow: 0 0 18px 4px rgba(250, 204, 21, 0.95); }
+    }
+
+    @keyframes bombBlast {
+      0% { background-color: #ef4444; transform: scale(1.2); box-shadow: 0 0 24px #f97316; }
+      50% { background-color: #fed7aa; transform: scale(0.9); }
+      100% { background-color: #ffffff; transform: scale(1); }
+    }
+
+    @keyframes laserShockwave {
+      0% { background-color: #06b6d4; transform: scale(1.14); box-shadow: 0 0 20px #22d3ee; }
+      60% { background-color: #cffafe; }
+      100% { background-color: #ffffff; transform: scale(1); }
+    }
+
+    @keyframes rouletteFlash {
+      0% { background-color: #10b981; transform: scale(1.22) rotate(-8deg); box-shadow: 0 0 20px #34d399; }
+      60% { background-color: #d1fae5; transform: scale(1.05) rotate(4deg); }
+      100% { background-color: #ffffff; transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes reverseWave {
+      0% { background-color: #ec4899; transform: scale(1.2) rotate(180deg); box-shadow: 0 0 22px #f472b6; }
+      60% { background-color: #fce7f3; }
+      100% { background-color: #ffffff; transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes othelloWave {
+      0% { background-color: #6366f1; transform: scale(1.22); box-shadow: 0 0 22px #818cf8; }
+      60% { background-color: #e0e7ff; }
+      100% { background-color: #ffffff; transform: scale(1); }
+    }
+
+    @keyframes boardFlashBomb {
+      0% { background-color: rgba(239, 68, 68, 0.55); box-shadow: 0 0 40px rgba(239, 68, 68, 0.85); }
+      100% { background-color: rgba(255, 255, 255, 0.9); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+    }
+    @keyframes boardFlashLaser {
+      0% { background-color: rgba(6, 182, 212, 0.55); box-shadow: 0 0 40px rgba(6, 182, 212, 0.85); }
+      100% { background-color: rgba(255, 255, 255, 0.9); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+    }
+    @keyframes boardFlashMagnet {
+      0% { background-color: rgba(139, 92, 246, 0.55); box-shadow: 0 0 40px rgba(139, 92, 246, 0.85); }
+      100% { background-color: rgba(255, 255, 255, 0.9); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+    }
+    @keyframes boardFlashShield {
+      0% { background-color: rgba(245, 158, 11, 0.55); box-shadow: 0 0 40px rgba(245, 158, 11, 0.85); }
+      100% { background-color: rgba(255, 255, 255, 0.9); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+    }
+    @keyframes boardFlashRoulette {
+      0% { background-color: rgba(16, 185, 129, 0.55); box-shadow: 0 0 40px rgba(16, 185, 129, 0.85); }
+      100% { background-color: rgba(255, 255, 255, 0.9); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+    }
+    @keyframes boardFlashReverse {
+      0% { background-color: rgba(236, 72, 153, 0.55); box-shadow: 0 0 40px rgba(236, 72, 153, 0.85); }
+      100% { background-color: rgba(255, 255, 255, 0.9); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+    }
+    @keyframes boardFlashOthello {
+      0% { background-color: rgba(99, 102, 241, 0.55); box-shadow: 0 0 40px rgba(99, 102, 241, 0.85); }
+      100% { background-color: rgba(255, 255, 255, 0.9); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+    }
+
+    @keyframes warningCutIn {
+      0% { opacity: 0; transform: scale(0.75) translateY(8px); }
+      15% { opacity: 1; transform: scale(1.06) translateY(0); }
+      80% { opacity: 1; transform: scale(1) translateY(0); }
+      100% { opacity: 0; transform: scale(0.95) translateY(-6px); }
+    }
+
+    @keyframes borderPulseBomb {
+      0%, 100% { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25); }
+      50% { border-color: #f97316; box-shadow: 0 0 20px 4px rgba(239, 68, 68, 0.45); }
+    }
+    @keyframes borderPulseLaser {
+      0%, 100% { border-color: #06b6d4; box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.25); }
+      50% { border-color: #3b82f6; box-shadow: 0 0 20px 4px rgba(6, 182, 212, 0.45); }
+    }
+    @keyframes borderPulseMagnet {
+      0%, 100% { border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25); }
+      50% { border-color: #a855f7; box-shadow: 0 0 20px 4px rgba(139, 92, 246, 0.45); }
+    }
+    @keyframes borderPulseShield {
+      0%, 100% { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25); }
+      50% { border-color: #eab308; box-shadow: 0 0 20px 4px rgba(245, 158, 11, 0.45); }
+    }
+    @keyframes borderPulseRoulette {
+      0%, 100% { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25); }
+      50% { border-color: #059669; box-shadow: 0 0 20px 4px rgba(16, 185, 129, 0.45); }
+    }
+    @keyframes borderPulseReverse {
+      0%, 100% { border-color: #ec4899; box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.25); }
+      50% { border-color: #db2777; box-shadow: 0 0 20px 4px rgba(236, 72, 153, 0.45); }
+    }
+    @keyframes borderPulseOthello {
+      0%, 100% { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25); }
+      50% { border-color: #4f46e5; box-shadow: 0 0 20px 4px rgba(99, 102, 241, 0.45); }
+    }
+
+    .anim-place { animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .anim-flip { animation: flipSpin 0.38s ease-in-out forwards; }
+    .anim-magnet { animation: magnetPull 0.42s ease-out forwards; }
+    .anim-shield { animation: shieldDeflect 0.45s ease-out forwards; }
+    .anim-bomb { animation: bombBlast 0.55s ease-out forwards; z-index: 15; }
+    .anim-laser { animation: laserShockwave 0.48s ease-out forwards; z-index: 12; }
+    .anim-roulette { animation: rouletteFlash 0.5s ease-out forwards; z-index: 12; }
+    .anim-reverse { animation: reverseWave 0.5s ease-out forwards; z-index: 12; }
+    .anim-othello { animation: othelloWave 0.5s ease-out forwards; z-index: 12; }
+
+    .flash-bomb { animation: boardFlashBomb 0.65s ease-out; }
+    .flash-laser { animation: boardFlashLaser 0.65s ease-out; }
+    .flash-magnet { animation: boardFlashMagnet 0.65s ease-out; }
+    .flash-shield { animation: boardFlashShield 0.65s ease-out; }
+    .flash-roulette { animation: boardFlashRoulette 0.65s ease-out; }
+    .flash-reverse { animation: boardFlashReverse 0.65s ease-out; }
+    .flash-othello { animation: boardFlashOthello 0.65s ease-out; }
+
+    .warning-cutin-anim { animation: warningCutIn 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    .board-danger-bomb { border-width: 3px !important; animation: borderPulseBomb 1.3s infinite ease-in-out; }
+    .board-danger-laser { border-width: 3px !important; animation: borderPulseLaser 1.3s infinite ease-in-out; }
+    .board-danger-magnet { border-width: 3px !important; animation: borderPulseMagnet 1.3s infinite ease-in-out; }
+    .board-danger-shield { border-width: 3px !important; animation: borderPulseShield 1.3s infinite ease-in-out; }
+    .board-danger-roulette { border-width: 3px !important; animation: borderPulseRoulette 1.3s infinite ease-in-out; }
+    .board-danger-reverse { border-width: 3px !important; animation: borderPulseReverse 1.3s infinite ease-in-out; }
+    .board-danger-othello { border-width: 3px !important; animation: borderPulseOthello 1.3s infinite ease-in-out; }
+
+    .cell-shielded {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+      box-shadow: inset 0 0 0 2.5px #f59e0b !important;
+    }
+
+    .cell-win {
+      animation: winPulse 1.2s infinite ease-in-out;
+      background-color: #fef08a !important;
+      border-color: #eab308 !important;
+      z-index: 10;
+    }
+
+    .cell-last-move {
+      box-shadow: inset 0 0 0 2px #6366f1;
+    }
+
+    .cell-preview-flip {
+      background-color: #f3e8ff !important;
+      box-shadow: inset 0 0 0 2.5px #a855f7 !important;
+    }
+    .cell-preview-bomb {
+      background-color: #fee2e2 !important;
+      box-shadow: inset 0 0 0 2.5px #ef4444 !important;
+    }
+    .cell-preview-laser {
+      background-color: #cffafe !important;
+      box-shadow: inset 0 0 0 2.5px #06b6d4 !important;
+    }
+    .cell-preview-magnet {
+      background-color: #ede9fe !important;
+      box-shadow: inset 0 0 0 2.5px #8b5cf6 !important;
+    }
+    .cell-preview-shield {
+      background-color: #fef3c7 !important;
+      box-shadow: inset 0 0 0 2.5px #f59e0b !important;
+    }
+    .cell-preview-roulette {
+      background-color: #d1fae5 !important;
+      box-shadow: inset 0 0 0 2.5px #10b981 !important;
+    }
+    .cell-preview-reverse {
+      background-color: #fce7f3 !important;
+      box-shadow: inset 0 0 0 2.5px #ec4899 !important;
+    }
+    .cell-preview-othello {
+      background-color: #e0e7ff !important;
+      box-shadow: inset 0 0 0 2.5px #6366f1 !important;
+    }
+
+    .board-wrapper {
+      width: min(92vw, 510px);
+      height: min(92vw, 510px);
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-between py-3 px-3 sm:py-5">
+
+  <!-- ヘッダー＆トップモード切替タブ -->
+  <header class="w-full max-w-2xl flex flex-col items-center text-center mb-3">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold mb-1.5 shadow-2xs">
+      <span>🔄 置いた上下左右4マスが変化！最大4人対戦対応</span>
+    </div>
+    <h1 id="mainTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-2.5">
+      反転マルバツ <span class="text-indigo-600">9×9</span>
+    </h1>
+
+    <!-- ローカル対戦 / オンライン対戦 切替タブ -->
+    <div class="inline-flex items-center bg-white/90 p-1 rounded-2xl shadow-sm border border-slate-200/90">
+      <button id="tabLocalBtn" onclick="switchAppMode('local')"
+        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-indigo-600 text-white shadow-sm">
+        🏠 ローカル対戦
+      </button>
+      <button id="tabOnlineBtn" onclick="switchAppMode('online')"
+        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-slate-600 hover:text-slate-900">
+        🌐 オンライン対戦
+      </button>
+    </div>
+  </header>
+
+  <!-- トースト通知 -->
+  <div id="toastMsg" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900/95 text-white text-xs sm:text-sm font-bold shadow-xl backdrop-blur-md transition-all">
+    通知メッセージ
+  </div>
+
+  <!-- メインコンテンツ -->
+  <main class="w-full max-w-2xl flex flex-col items-center gap-3 sm:gap-3.5 flex-grow justify-center">
+
+    <!-- ========================================== -->
+    <!-- 1. ローカル対戦用コントロールバー -->
+    <!-- ========================================== -->
+    <div id="localControlsPanel" class="w-full bg-white/85 backdrop-blur-md rounded-2xl p-2.5 sm:p-3 shadow-sm border border-slate-200/80 flex flex-col gap-2">
+      <!-- 1段目: 対戦人数（2/3/4人） ＋ CPU人数（0/1/2/3人） ＋ 順番シャッフル -->
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl">
+          <button id="count2Btn" onclick="setPlayerCount(2)"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-indigo-600 shadow-sm">
+            👥 2人
+          </button>
+          <button id="count3Btn" onclick="setPlayerCount(3)"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            👥 3人
+          </button>
+          <button id="count4Btn" onclick="setPlayerCount(4)"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            👥 4人
+          </button>
+        </div>
+
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl gap-0.5">
+          <span class="text-[11px] font-bold text-slate-500 pl-2 pr-1">🤖 CPU:</span>
+          <button id="cpu0Btn" onclick="setCpuCount(0)"
+            class="px-2 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            0人
+          </button>
+          <button id="cpu1Btn" onclick="setCpuCount(1)"
+            class="px-2 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-indigo-600 shadow-sm">
+            1人
+          </button>
+          <button id="cpu2Btn" onclick="setCpuCount(2)"
+            class="px-2 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            2人
+          </button>
+          <button id="cpu3Btn" onclick="setCpuCount(3)"
+            class="px-2 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            3人
+          </button>
+        </div>
+
+        <button id="shuffleOrderBtn" onclick="shuffleLocalTurnOrder()"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-100 text-purple-700 border border-purple-200 hover:bg-purple-200 transition-all shadow-2xs active:scale-95">
+          🔀 順番シャッフル
+        </button>
+      </div>
+
+      <!-- 2段目: 盤面サイズ ＋ 勝利条件 ＋ 初期ランダム ＋ エキサイティング -->
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-1 border-t border-slate-100">
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl">
+          <button id="size5Btn" onclick="setBoardSize(5)"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            5×5
+          </button>
+          <button id="size7Btn" onclick="setBoardSize(7)"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            7×7
+          </button>
+          <button id="size9Btn" onclick="setBoardSize(9)"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-indigo-600 shadow-sm">
+            9×9
+          </button>
+        </div>
+
+        <select id="winRuleSelect" onchange="changeWinRule()"
+          class="bg-slate-100 hover:bg-slate-200/70 text-slate-700 text-xs font-bold rounded-xl px-2.5 py-2 outline-none cursor-pointer transition-colors">
+          <option value="4" selected>🏆 4つ並びで勝ち</option>
+          <option value="5">🔥 5つ並びで勝ち</option>
+          <option value="majority">📊 全マス終了時の数勝負</option>
+        </select>
+
+        <button id="randomInitToggleBtn" onclick="toggleRandomInit()"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-100 text-indigo-700 border border-indigo-200 hover:bg-indigo-200 transition-all shadow-2xs">
+          🎲 初期ランダム: ON
+        </button>
+
+        <button id="excitingToggleBtn" onclick="toggleExcitingMode()"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition-all shadow-2xs">
+          🔥 エキサイティング: ON
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. オンライン対戦ロビー＆待機ルームパネル -->
+    <!-- ========================================== -->
+    <div id="onlineLobbyPanel" class="hidden w-full bg-white/95 backdrop-blur-md rounded-3xl p-4 sm:p-6 shadow-md border border-indigo-100">
+      <div id="firebaseFallbackNotice" class="hidden mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold flex items-center gap-2">
+        <span class="text-lg">⚠️</span>
+        <span>オンライン設定を読み込み中、または現在オフライン環境です（ローカル対戦はそのまま遊べます）。</span>
+      </div>
+
+      <!-- オンライン専用ユーザー名欄（8文字以内・ローカルP1と同期） -->
+      <div class="mb-4 p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-base">👤</span>
+          <div>
+            <div class="text-xs font-extrabold text-slate-800">あなたの表示名（8文字以内）</div>
+            <div class="text-[10px] text-slate-500">ローカル対戦のメインプレイヤー名とも自動同期されます</div>
+          </div>
+        </div>
+        <input id="onlineUserNameInput" type="text" maxlength="8" placeholder="あなた"
+          oninput="handleOnlineUserNameInput(this.value)"
+          class="w-36 sm:w-44 px-3 py-2 rounded-xl bg-white border-2 border-indigo-200 focus:border-indigo-500 outline-none font-extrabold text-sm text-slate-800 text-center" />
+      </div>
+
+      <!-- A. ロビー画面（ルーム作成 or ルーム参加） -->
+      <div id="lobbyEntryView" class="flex flex-col gap-4">
+        <div class="text-center">
+          <h2 class="text-lg sm:text-xl font-black text-slate-900">🌐 オンライン対戦ロビー</h2>
+          <p class="text-xs text-slate-500 mt-1">招待リンクまたは4桁のルームコードで最大4人リアルタイム対戦！</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-1">
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-100 flex flex-col justify-between gap-3">
+            <div>
+              <div class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-black mb-1.5">HOST</div>
+              <h3 class="text-base font-extrabold text-slate-900">🏠 ルームを作る</h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">新しい対戦ルームを作成し、招待リンクや4桁コードを友達に送ります。</p>
+            </div>
+            <button id="createRoomBtn" onclick="createOnlineRoom()"
+              class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md active:scale-95 transition-all">
+              ＋ 新しいルームを作る
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-sky-50 to-emerald-50 border border-sky-100 flex flex-col justify-between gap-3">
+            <div>
+              <div class="inline-block px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-black mb-1.5">GUEST</div>
+              <h3 class="text-base font-extrabold text-slate-900">🚪 ルームに入る</h3>
+              <p class="text-xs text-slate-600 mt-1">友達から共有された4桁のルーム番号を入力してください。</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="joinCodeInput" type="text" inputmode="numeric" maxlength="4" placeholder="例: 4829"
+                class="w-full px-3 py-2.5 rounded-xl bg-white border-2 border-sky-200 focus:border-sky-500 outline-none text-center font-black text-lg tracking-widest text-slate-800" />
+              <button id="joinRoomBtn" onclick="joinOnlineRoom()"
+                class="px-4 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow-md active:scale-95 transition-all shrink-0">
+                参加する
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B. ルーム待機画面 -->
+      <div id="roomWaitingView" class="hidden flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-500">ルーム:</span>
+            <span id="displayRoomCode" class="px-3 py-1 rounded-xl bg-indigo-600 text-white font-black text-lg tracking-widest shadow-sm">
+              0000
+            </span>
+            <button onclick="copyRoomCode()"
+              class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition-all active:scale-95">
+              📋 番号コピー
+            </button>
+            <button onclick="copyInviteLink()"
+              class="px-2.5 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-700 border border-indigo-200 text-xs font-extrabold transition-all active:scale-95">
+              🔗 招待リンクをコピー
+            </button>
+          </div>
+          <button onclick="leaveOnlineRoom()"
+            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs font-bold transition-colors">
+            🚪 退出
+          </button>
+        </div>
+
+        <div>
+          <div class="text-xs font-extrabold text-slate-500 mb-2">👥 参加メンバー（空き枠はCPU補充可能）</div>
+          <div id="waitingSlotsList" class="grid grid-cols-2 gap-2">
+            <!-- JSで動的生成 -->
+          </div>
+        </div>
+
+        <!-- 友人戦専用ルールカスタマイズパネル -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-700">⚙️ 友人戦ルールカスタマイズ</span>
+            <span id="hostConfigBadge" class="text-[11px] font-bold text-indigo-600">あなたがホストです</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center bg-white p-1 rounded-xl border border-slate-200">
+              <button id="onlineCount2Btn" onclick="updateOnlineRoomSettings({ playerCount: 2 })"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white">
+                2人
+              </button>
+              <button id="onlineCount3Btn" onclick="updateOnlineRoomSettings({ playerCount: 3 })"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-600">
+                3人
+              </button>
+              <button id="onlineCount4Btn" onclick="updateOnlineRoomSettings({ playerCount: 4 })"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-600">
+                4人
+              </button>
+            </div>
+
+            <div class="flex items-center bg-white p-1 rounded-xl border border-slate-200">
+              <button id="onlineSize5Btn" onclick="updateOnlineRoomSettings({ boardSize: 5 })"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-600">
+                5×5
+              </button>
+              <button id="onlineSize7Btn" onclick="updateOnlineRoomSettings({ boardSize: 7 })"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-600">
+                7×7
+              </button>
+              <button id="onlineSize9Btn" onclick="updateOnlineRoomSettings({ boardSize: 9 })"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white">
+                9×9
+              </button>
+            </div>
+
+            <select id="onlineWinRuleSelect" onchange="updateOnlineRoomSettings({ winRule: this.value })"
+              class="bg-white border border-slate-200 text-slate-700 text-xs font-bold rounded-xl px-2.5 py-1.5 outline-none">
+              <option value="4" selected>🏆 4つ並びで勝ち</option>
+              <option value="5">🔥 5つ並びで勝ち</option>
+              <option value="majority">📊 全マス終了時の数勝負</option>
+            </select>
+
+            <button id="onlineRandomBtn" onclick="toggleOnlineSetting('randomInit')"
+              class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-100 text-indigo-700 border border-indigo-200">
+              🎲 初期ランダム: ON
+            </button>
+
+            <button id="onlineExcitingBtn" onclick="toggleOnlineSetting('excitingMode')"
+              class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+              🔥 エキサイティング: ON
+            </button>
+
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-purple-800 text-xs font-bold cursor-pointer select-none">
+              <input id="onlineRandomOrderCheckbox" type="checkbox" onchange="updateOnlineRoomSettings({ randomizeSeats: this.checked })"
+                class="rounded text-purple-600 focus:ring-purple-500" />
+              <span>🔀 開始時に席順をランダムにする</span>
+            </label>
+          </div>
+
+          <!-- 特殊カード個別ON/OFFカスタム（友人戦専用） -->
+          <div id="onlineSpecialCustomBox" class="pt-2 border-t border-slate-200/80">
+            <div class="text-[11px] font-extrabold text-slate-600 mb-1.5">🃏 有効にする特殊カード選択（エキサイティングON時）</div>
+            <div class="flex flex-wrap gap-1.5" id="onlineSpecialTogglesContainer">
+              <!-- JSで動的描画 -->
+            </div>
+          </div>
+        </div>
+
+        <div id="hostStartArea" class="flex flex-col gap-2">
+          <button onclick="startOnlineGame()"
+            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-black text-base shadow-lg active:scale-98 transition-all">
+            🚀 ゲーム開始！（空き枠はCPUが自動参加）
+          </button>
+        </div>
+
+        <div id="guestWaitArea" class="hidden text-center py-3 px-4 rounded-2xl bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-extrabold animate-pulse">
+          ⏳ ホストがゲームを開始するのを待っています...
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. 対戦中のゲーム盤面エリア（ローカル＆オンライン共通） -->
+    <!-- ========================================== -->
+    <div id="gamePlayArea" class="w-full flex flex-col items-center gap-3">
+
+      <!-- オンライン対戦中のルームステータスバー -->
+      <div id="onlineMatchHeader" class="hidden w-full bg-indigo-900 text-white rounded-2xl px-3.5 py-2 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-lg bg-indigo-700 text-[11px] font-black tracking-wider">ROOM: <span id="activeRoomCode">0000</span></span>
+          <span id="myOnlineRoleBadge" class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-slate-900 text-xs font-black">あなたは P1 (◯)</span>
+        </div>
+        <button onclick="leaveOnlineRoom()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-colors">
+          🚪 退出
+        </button>
+      </div>
+
+      <!-- 3人戦・4人戦の反転ローテーション順＆特殊出現率インジケーター -->
+      <div id="rotationDirectionBar" class="hidden w-full rounded-2xl px-3.5 py-2 bg-white/90 border border-indigo-200 shadow-2xs flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="rotationDirBadge" class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-xs font-black shrink-0">
+            🔄 反転順
+          </span>
+          <span id="rotationDirText" class="text-xs sm:text-sm font-extrabold text-slate-700 truncate">
+            ◯ → ✕ → △ → □ → ◯
+          </span>
+        </div>
+        <span id="specialProbBadge" class="text-[11px] font-extrabold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-lg shrink-0">
+          🔥 特殊率: 3%
+        </span>
+      </div>
+
+      <!-- 2人戦用の特殊出現率バッジバー（エキサイティングON時） -->
+      <div id="twoPlayerRateBar" class="w-full rounded-2xl px-3.5 py-1.5 bg-white/80 border border-amber-200/80 shadow-2xs flex items-center justify-between">
+        <span class="text-[11px] font-bold text-slate-500">🔥 エキサイティング抽選（ターン経過で上昇）</span>
+        <span id="specialProbBadge2P" class="text-[11px] font-extrabold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-lg">
+          特殊率: 各3%
+        </span>
+      </div>
+
+      <!-- 特殊コマ強制ドロー通知バナー -->
+      <div id="specialAlertBanner" class="hidden w-full rounded-2xl px-3.5 py-2.5 shadow-md border-2 flex items-center justify-between transition-all">
+        <div class="flex items-center gap-2.5">
+          <span id="specialAlertIcon" class="text-2xl">💣</span>
+          <div>
+            <div id="specialAlertTitle" class="text-xs sm:text-sm font-black tracking-tight">💣 爆弾ドロー！</div>
+            <div id="specialAlertDesc" class="text-[11px] font-bold opacity-90">置いたマスと周囲8マスのコマをすべて消し飛ばします！</div>
+          </div>
+        </div>
+        <span class="px-2 py-1 rounded-lg bg-white/80 text-[10px] font-black uppercase tracking-wider shadow-2xs shrink-0">
+          強制発動
+        </span>
+      </div>
+
+      <!-- プレイヤーカード（2人:2列 / 3人:3列 / 4人:常に1行4列） -->
+      <div id="playersGrid" class="w-full grid grid-cols-2 gap-1.5 sm:gap-2">
+        <!-- P1 (◯) -->
+        <div id="p1Card" onclick="editLocalPlayerName(1)" title="クリックで名前変更"
+          class="rounded-2xl p-1.5 sm:p-2 bg-white border-2 border-rose-500 shadow-md transition-all flex items-center justify-between cursor-pointer hover:ring-2 hover:ring-rose-200 min-w-0">
+          <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
+            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-black text-sm sm:text-base shrink-0">
+              ◯
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="text-[9px] font-bold text-slate-400 shrink-0">P1</span>
+                <span id="p1Badge" class="text-[10px] font-extrabold px-1 py-0.2 rounded bg-rose-100 text-rose-700 truncate">👤 あなた</span>
+              </div>
+              <div id="p1Status" class="text-[11px] font-extrabold text-rose-600 truncate mt-0.5">手番です</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0 ml-1">
+            <div class="text-[8px] font-bold text-slate-400">数</div>
+            <div id="scoreO" class="text-sm sm:text-base font-black text-slate-800">0</div>
+          </div>
+        </div>
+
+        <!-- P2 (✕) -->
+        <div id="p2Card" onclick="editLocalPlayerName(2)" title="クリックで名前変更"
+          class="rounded-2xl p-1.5 sm:p-2 bg-white/70 border-2 border-transparent shadow-sm transition-all flex items-center justify-between cursor-pointer hover:ring-2 hover:ring-sky-200 min-w-0">
+          <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
+            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center font-black text-sm sm:text-base shrink-0">
+              ✕
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="text-[9px] font-bold text-slate-400 shrink-0">P2</span>
+                <span id="p2Badge" class="text-[10px] font-extrabold px-1 py-0.2 rounded bg-sky-100 text-sky-700 truncate">🤖 CPU</span>
+              </div>
+              <div id="p2Status" class="text-[11px] font-bold text-slate-400 truncate mt-0.5">待機中</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0 ml-1">
+            <div class="text-[8px] font-bold text-slate-400">数</div>
+            <div id="scoreX" class="text-sm sm:text-base font-black text-slate-800">0</div>
+          </div>
+        </div>
+
+        <!-- P3 (△) ※2人対戦時は非表示 -->
+        <div id="p3Card" onclick="editLocalPlayerName(3)" title="クリックで名前変更" style="display: none;"
+          class="hidden rounded-2xl p-1.5 sm:p-2 bg-white/70 border-2 border-transparent shadow-sm transition-all flex items-center justify-between cursor-pointer hover:ring-2 hover:ring-amber-200 min-w-0">
+          <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
+            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-black text-sm sm:text-base shrink-0">
+              △
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="text-[9px] font-bold text-slate-400 shrink-0">P3</span>
+                <span id="p3Badge" class="text-[10px] font-extrabold px-1 py-0.2 rounded bg-amber-100 text-amber-700 truncate">🤖 CPU2</span>
+              </div>
+              <div id="p3Status" class="text-[11px] font-bold text-slate-400 truncate mt-0.5">待機中</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0 ml-1">
+            <div class="text-[8px] font-bold text-slate-400">数</div>
+            <div id="scoreT" class="text-sm sm:text-base font-black text-slate-800">0</div>
+          </div>
+        </div>
+
+        <!-- P4 (□) ※2人・3人対戦時は非表示 -->
+        <div id="p4Card" onclick="editLocalPlayerName(4)" title="クリックで名前変更" style="display: none;"
+          class="hidden rounded-2xl p-1.5 sm:p-2 bg-white/70 border-2 border-transparent shadow-sm transition-all flex items-center justify-between cursor-pointer hover:ring-2 hover:ring-emerald-200 min-w-0">
+          <div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
+            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-black text-sm sm:text-base shrink-0">
+              □
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="text-[9px] font-bold text-slate-400 shrink-0">P4</span>
+                <span id="p4Badge" class="text-[10px] font-extrabold px-1 py-0.2 rounded bg-emerald-100 text-emerald-700 truncate">🤖 CPU3</span>
+              </div>
+              <div id="p4Status" class="text-[11px] font-bold text-slate-400 truncate mt-0.5">待機中</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0 ml-1">
+            <div class="text-[8px] font-bold text-slate-400">数</div>
+            <div id="scoreS" class="text-sm sm:text-base font-black text-slate-800">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 勝敗メッセージバナー -->
+      <div id="resultBanner" class="hidden w-full rounded-2xl p-3.5 bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 text-slate-900 shadow-lg flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-2xl shrink-0">🎉</span>
+          <div class="min-w-0">
+            <div id="resultTitle" class="font-black text-base sm:text-lg leading-tight truncate">プレイヤー1 (◯) の勝利！</div>
+            <div id="resultSub" class="text-xs font-bold text-slate-800/85 truncate">4つ並びを達成しました！</div>
+          </div>
+        </div>
+        <button id="rematchBtn" onclick="handleRematchClick()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 shadow transition-transform active:scale-95 shrink-0">
+          🔄 もう一回！
+        </button>
+      </div>
+
+      <!-- 盤面コンテナ（フラッシュ演出＆WARNINGカットイン付き） -->
+      <div id="boardContainer" class="relative p-2 sm:p-3 bg-white/90 rounded-3xl shadow-xl border border-slate-200/90 flex items-center justify-center transition-all">
+        <!-- WARNING カットインオーバーレイ -->
+        <div id="warningOverlay" class="hidden pointer-events-none absolute inset-0 z-30 flex items-center justify-center p-4">
+          <div id="warningOverlayBox" class="px-5 py-3 rounded-2xl border-2 shadow-2xl text-center backdrop-blur-md">
+            <div id="warningOverlayTitle" class="text-lg sm:text-2xl font-black tracking-wider">💣 WARNING: BOMB!</div>
+            <div id="warningOverlaySub" class="text-xs sm:text-sm font-extrabold mt-0.5">周囲8マスごと消去！</div>
+          </div>
+        </div>
+
+        <div id="board" class="board-wrapper grid gap-1 sm:gap-1.5 bg-slate-200/80 p-1.5 sm:p-2 rounded-2xl">
+          <!-- JSでマス目を生成 -->
+        </div>
+      </div>
+
+      <!-- 下部アクションボタン＆ヒント -->
+      <div class="w-full flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2 text-xs text-slate-500 font-medium">
+          <span id="previewDot" class="inline-block w-3 h-3 rounded bg-purple-100 border-2 border-purple-500 shrink-0"></span>
+          <span id="previewHintText">空きマスにカーソルを合わせると反転対象が光ります</span>
+        </div>
+
+        <div id="localActionButtons" class="flex items-center gap-2 ml-auto">
+          <button id="undoBtn" onclick="undoMove()" disabled
+            class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-bold shadow-sm hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition-all">
+            ↩ 1手戻す
+          </button>
+          <button onclick="resetGame()"
+            class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-md hover:bg-indigo-700 active:scale-95 transition-all">
+            🔄 リセット
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ルール説明リンク -->
+  <footer class="mt-3 text-center text-[11px] text-slate-400">
+    <button onclick="toggleHelpModal(true)" class="underline hover:text-indigo-500 transition-colors">
+      遊び方・特殊カード一覧を確認する
+    </button>
+  </footer>
+
+  <!-- 遊び方モーダル -->
+  <div id="helpModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-extrabold text-slate-900">📖 反転マルバツのルール</h2>
+        <button onclick="toggleHelpModal(false)" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold hover:bg-slate-200">✕</button>
+      </div>
+      <ul class="space-y-2.5 text-sm text-slate-600 leading-relaxed">
+        <li class="flex items-start gap-2">
+          <span class="text-indigo-500 font-bold">1.</span>
+          <span><b>2人・3人・4人対戦</b>に対応！置いたマスの<b>上下左右4マス</b>が、現在の反転ローテーション順（2人戦は<b>◯⇔✕</b>、3人戦は<b>◯・✕・△</b>、4人戦は<b>◯・✕・△・□</b>の循環順）に従って変化します。</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-indigo-500 font-bold">2.</span>
+          <span><b>🔥 エキサイティングモード</b>ON時は初期配置コマが<b>2倍</b>になり、さらに<b>全7種の特殊カード</b>（最初は各3%、ターン経過で最大各10%まで上昇）が強制出現します：<br>
+          ・<b>💣 爆弾</b>：置いたマス＋周囲8マスをすべて消去（シールドも破壊）<br>
+          ・<b>⚡ レーザー</b>：縦・横1列の既存コマを丸ごと1段階進める<br>
+          ・<b>🧲 マグネット</b>：周囲8方向のコマを置いたマスに向かって詰める<br>
+          ・<b>🛡️ シールド</b>：置いたマスをあらゆる反転・移動から守る（爆弾のみ有効）<br>
+          ・<b>🎲 ルーレット</b>：周囲8マス以外のランダムな最大4マスを強制反転<br>
+          ・<b>🎴 オセロ</b>：周囲8方向それぞれで一番近い自分のマークとの間にあるコマを一気に自分のマークへ変える（空きマス・シールドで遮断）<br>
+          ・<b>🔁 リバース</b>（<b>3人・4人戦限定</b>）：上下左右4マスを反転させたあと、<b>反転ローテーション順をランダムシャッフル</b>！</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-indigo-500 font-bold">3.</span>
+          <span>自分のマークを目標数揃えると勝利！<b>反転によって他のプレイヤーのラインを完成させてしまうとそのプレイヤーの勝ち</b>になります。</span>
+        </li>
+      </ul>
+      <button onclick="toggleHelpModal(false)" class="mt-5 w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 transition-colors">
+        わかった！
+      </button>
+    </div>
+  </div>
+
+  <!-- Firebase & ゲームロジック（ES Module） -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==========================================
+    // 定数・共通状態管理
+    // ==========================================
+    const EMPTY = 0;
+    const PLAYER_O = 1; // ◯ (P1)
+    const PLAYER_X = 2; // ✕ (P2)
+    const PLAYER_T = 3; // △ (P3)
+    const PLAYER_S = 4; // □ (P4)
+
+    const SPECIAL_NORMAL = 'normal';
+    const SPECIAL_BOMB = 'bomb';
+    const SPECIAL_LASER = 'laser';
+    const SPECIAL_MAGNET = 'magnet';
+    const SPECIAL_SHIELD = 'shield';
+    const SPECIAL_ROULETTE = 'roulette';
+    const SPECIAL_OTHELLO = 'othello';
+    const SPECIAL_REVERSE = 'reverse';
+
+    const ALL_SPECIAL_LIST = [
+      { key: SPECIAL_BOMB, icon: '💣', name: '爆弾' },
+      { key: SPECIAL_LASER, icon: '⚡', name: 'レーザー' },
+      { key: SPECIAL_MAGNET, icon: '🧲', name: 'マグネット' },
+      { key: SPECIAL_SHIELD, icon: '🛡️', name: 'シールド' },
+      { key: SPECIAL_ROULETTE, icon: '🎲', name: 'ルーレット' },
+      { key: SPECIAL_OTHELLO, icon: '🎴', name: 'オセロ' },
+      { key: SPECIAL_REVERSE, icon: '🔁', name: 'リバース(3-4人)' }
+    ];
+
+    const DEFAULT_ENABLED_SPECIALS = {
+      [SPECIAL_BOMB]: true,
+      [SPECIAL_LASER]: true,
+      [SPECIAL_MAGNET]: true,
+      [SPECIAL_SHIELD]: true,
+      [SPECIAL_ROULETTE]: true,
+      [SPECIAL_OTHELLO]: true,
+      [SPECIAL_REVERSE]: true
+    };
+
+    const CODE_TO_PLAYER = { O: PLAYER_O, X: PLAYER_X, T: PLAYER_T, S: PLAYER_S };
+    const PLAYER_TO_CODE = { [PLAYER_O]: 'O', [PLAYER_X]: 'X', [PLAYER_T]: 'T', [PLAYER_S]: 'S' };
+    const PLAYER_TO_SYMBOL = { [PLAYER_O]: '◯', [PLAYER_X]: '✕', [PLAYER_T]: '△', [PLAYER_S]: '□' };
+
+    let appMode = 'local';
+
+    let BOARD_SIZE = 9;
+    let board = [];
+    let shieldBoard = [];
+    let currentPlayer = PLAYER_O;
+    let currentSpecial = SPECIAL_NORMAL;
+    let playerCount = 2;
+    let cpuCount = 1;
+    let winRule = '4';
+    let randomInitEnabled = true;
+    let excitingModeEnabled = true;
+    let rotationOrder = ['O', 'X'];
+    let turnCount = 0;
+    let gameOver = false;
+    let winningCells = [];
+    let lastMoveInfo = null;
+    let history = [];
+    let isCpuThinking = false;
+    let localCpuTimeout = null;
+    let hoverCell = null;
+    let lastWarnedTurnKey = '';
+
+    // ユーザー名（ローカルP1とオンラインで同期）
+    const STORAGE_USER_NAME_KEY = 'flip_ttt_primary_username';
+    let primaryUserName = (localStorage.getItem(STORAGE_USER_NAME_KEY) || 'あなた').slice(0, 8);
+    let localSeats = [];
+
+    function buildDefaultLocalSeats() {
+      const humanCount = playerCount - cpuCount;
+      const seats = [];
+      for (let i = 0; i < playerCount; i++) {
+        if (i < humanCount) {
+          const isPrimary = i === 0;
+          seats.push({
+            name: isPrimary ? primaryUserName : `P${i + 1}`,
+            isCpu: false,
+            isPrimary
+          });
+        } else {
+          const cpuIdx = i - humanCount + 1;
+          seats.push({
+            name: cpuCount === 1 ? 'CPU' : `CPU${cpuIdx}`,
+            isCpu: true,
+            isPrimary: false
+          });
+        }
+      }
+      localSeats = seats;
+    }
+
+    function syncPrimaryUserName(newName) {
+      const sanitized = (newName || '').trim().slice(0, 8) || 'あなた';
+      primaryUserName = sanitized;
+      localStorage.setItem(STORAGE_USER_NAME_KEY, primaryUserName);
+
+      for (const seat of localSeats) {
+        if (seat.isPrimary) {
+          seat.name = primaryUserName;
+        }
+      }
+
+      const onlineNameInput = document.getElementById('onlineUserNameInput');
+      if (onlineNameInput && onlineNameInput.value !== primaryUserName) {
+        onlineNameInput.value = primaryUserName;
+      }
+
+      // オンライン待機中なら自分のスロット表示名も同期更新
+      if (appMode === 'online' && onlineRoomCode && onlineRoomData && onlineRoomData.status === 'waiting' && myPlayerSlot) {
+        const slots = { ...onlineRoomData.slots };
+        const key = String(myPlayerSlot);
+        if (slots[key] && slots[key].type === 'human') {
+          slots[key].label = primaryUserName;
+          updateDoc(getRoomDocRef(onlineRoomCode), { slots, updatedAt: Date.now() }).catch(() => {});
+        }
+      }
+    }
+
+    window.handleOnlineUserNameInput = function(rawVal) {
+      const trimmed = rawVal.slice(0, 8);
+      primaryUserName = trimmed || 'あなた';
+      localStorage.setItem(STORAGE_USER_NAME_KEY, primaryUserName);
+      for (const seat of localSeats) {
+        if (seat.isPrimary) {
+          seat.name = primaryUserName;
+        }
+      }
+      if (appMode === 'online' && onlineRoomCode && onlineRoomData && onlineRoomData.status === 'waiting' && myPlayerSlot) {
+        clearTimeout(window._nameSyncDebounce);
+        window._nameSyncDebounce = setTimeout(() => {
+          const slots = { ...onlineRoomData.slots };
+          const key = String(myPlayerSlot);
+          if (slots[key] && slots[key].type === 'human') {
+            slots[key].label = primaryUserName;
+            updateDoc(getRoomDocRef(onlineRoomCode), { slots, updatedAt: Date.now() }).catch(() => {});
+          }
+        }, 400);
+      }
+    };
+
+    window.shuffleLocalTurnOrder = function() {
+      if (appMode !== 'local') return;
+      if (!localSeats || localSeats.length !== playerCount) {
+        buildDefaultLocalSeats();
+      }
+      if (localSeats.length <= 1) return;
+
+      const beforeSig = localSeats.map(s => `${s.name}:${s.isCpu}:${s.isPrimary}`).join('|');
+      let shuffled = [...localSeats];
+
+      for (let attempt = 0; attempt < 25; attempt++) {
+        shuffled = [...localSeats];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        const afterSig = shuffled.map(s => `${s.name}:${s.isCpu}:${s.isPrimary}`).join('|');
+        if (afterSig !== beforeSig) break;
+      }
+
+      localSeats = shuffled;
+      const orderSummary = localSeats
+        .map((s, idx) => `${PLAYER_TO_SYMBOL[idx + 1]}:${s.name}`)
+        .join(' → ');
+      showToast(`🔀 順番をシャッフルしました！ (${orderSummary})`);
+      initBoard();
+    };
+
+    window.editLocalPlayerName = function(playerSlot) {
+      if (appMode !== 'local') return;
+      const seat = localSeats[playerSlot - 1];
+      if (!seat) return;
+
+      const modal = document.createElement('div');
+      modal.className = 'fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4';
+      modal.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-2xl border border-slate-100">
+          <h3 class="text-base font-extrabold text-slate-900 mb-1">✏️ ${PLAYER_TO_SYMBOL[playerSlot]} (P${playerSlot}) の名前変更</h3>
+          <p class="text-[11px] text-slate-500 mb-3">${seat.isPrimary ? '※メインユーザー名はオンライン対戦とも同期します（8文字以内）' : '8文字以内で入力してください'}</p>
+          <input id="modalNameInput" type="text" maxlength="8" value="${seat.name.replace(/"/g, '&quot;')}"
+            class="w-full px-3 py-2.5 rounded-xl border-2 border-indigo-200 focus:border-indigo-500 outline-none font-bold text-sm text-slate-800 mb-4" />
+          <div class="flex items-center justify-end gap-2">
+            <button id="modalCancelBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200">キャンセル</button>
+            <button id="modalSaveBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">保存する</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      const input = modal.querySelector('#modalNameInput');
+      input.focus();
+      input.select();
+
+      const closeModal = () => modal.remove();
+      const saveName = () => {
+        const val = input.value.trim().slice(0, 8);
+        if (val) {
+          if (seat.isPrimary) {
+            syncPrimaryUserName(val);
+          } else {
+            seat.name = val;
+          }
+          updateUI();
+        }
+        closeModal();
+      };
+
+      modal.querySelector('#modalCancelBtn').addEventListener('click', closeModal);
+      modal.querySelector('#modalSaveBtn').addEventListener('click', saveName);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') saveName();
+        if (e.key === 'Escape') closeModal();
+      });
+    };
+
+    // Firebase / オンライン対戦用状態
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let currentUser = null;
+    let firebaseReady = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    let onlineRoomCode = null;
+    let onlineRoomData = null;
+    let roomUnsubscribe = null;
+    let myPlayerSlot = null;
+    let onlineCpuTimeout = null;
+    let lastRenderedMoveSeq = -1;
+
+    // ==========================================
+    // 循環ローテーション順（rotationOrder）ヘルパー
+    // ==========================================
+    function getDefaultRotationOrder(pCount) {
+      if (pCount === 4) return ['O', 'X', 'T', 'S'];
+      if (pCount === 3) return ['O', 'X', 'T'];
+      return ['O', 'X'];
+    }
+
+    function getActivePlayerIds(pCount = playerCount) {
+      if (pCount === 4) return [PLAYER_O, PLAYER_X, PLAYER_T, PLAYER_S];
+      if (pCount === 3) return [PLAYER_O, PLAYER_X, PLAYER_T];
+      return [PLAYER_O, PLAYER_X];
+    }
+
+    function getFlippedPieceWithOrder(piece, order = rotationOrder) {
+      if (piece === EMPTY) return EMPTY;
+      const code = PLAYER_TO_CODE[piece];
+      const idx = order.indexOf(code);
+      if (idx === -1) {
+        return piece === PLAYER_O ? PLAYER_X : PLAYER_O;
+      }
+      const nextCode = order[(idx + 1) % order.length];
+      return CODE_TO_PLAYER[nextCode];
+    }
+
+    function generateShuffledCyclicOrder(currentOrder) {
+      if (currentOrder.length <= 2) return [...currentOrder];
+
+      const getNextMapStr = (arr) => {
+        const map = {};
+        for (let i = 0; i < arr.length; i++) {
+          map[arr[i]] = arr[(i + 1) % arr.length];
+        }
+        return JSON.stringify(map);
+      };
+
+      const oldMapStr = getNextMapStr(currentOrder);
+      const head = currentOrder[0];
+      const rest = currentOrder.slice(1);
+
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const shuffledRest = [...rest];
+        for (let i = shuffledRest.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffledRest[i], shuffledRest[j]] = [shuffledRest[j], shuffledRest[i]];
+        }
+        const candidate = [head, ...shuffledRest];
+        if (getNextMapStr(candidate) !== oldMapStr) {
+          return candidate;
+        }
+      }
+      return [head, ...rest.reverse()];
+    }
+
+    function formatRotationOrderDisplay(order) {
+      if (!order || order.length === 0) return '';
+      const syms = order.map(code => PLAYER_TO_SYMBOL[CODE_TO_PLAYER[code]]);
+      return `${syms.join(' → ')} → ${syms[0]}`;
+    }
+
+    // ==========================================
+    // Firebase 初期化＆認証（RULE 3準拠）
+    // ==========================================
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          firebaseReady = false;
+          updateOnlineAvailabilityUI();
+          return;
+        }
+        const config = typeof __firebase_config === 'string'
+          ? JSON.parse(__firebase_config)
+          : __firebase_config;
+
+        fbApp = initializeApp(config);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(fbAuth, __initial_auth_token);
+        } else {
+          await signInAnonymously(fbAuth);
+        }
+
+        currentUser = fbAuth.currentUser;
+        onAuthStateChanged(fbAuth, (user) => {
+          currentUser = user;
+          firebaseReady = !!user;
+          updateOnlineAvailabilityUI();
+          checkUrlInviteParam();
+        });
+
+        firebaseReady = !!currentUser;
+        updateOnlineAvailabilityUI();
+        checkUrlInviteParam();
+      } catch (err) {
+        console.warn('Firebase init fallback:', err);
+        firebaseReady = false;
+        updateOnlineAvailabilityUI();
+      }
+    }
+
+    function checkUrlInviteParam() {
+      if (window._checkedInviteParam) return;
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get('room');
+      if (roomParam && /^\d{4}$/.test(roomParam)) {
+        window._checkedInviteParam = true;
+        switchAppMode('online');
+        const input = document.getElementById('joinCodeInput');
+        if (input) input.value = roomParam;
+        showToast(`招待ルーム「${roomParam}」の番号を入力しました！「参加する」を押してください`);
+      }
+    }
+
+    function updateOnlineAvailabilityUI() {
+      const notice = document.getElementById('firebaseFallbackNotice');
+      const createBtn = document.getElementById('createRoomBtn');
+      const joinBtn = document.getElementById('joinRoomBtn');
+      if (!firebaseReady) {
+        notice.classList.remove('hidden');
+        createBtn.disabled = true;
+        joinBtn.disabled = true;
+        createBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        joinBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        notice.classList.add('hidden');
+        createBtn.disabled = false;
+        joinBtn.disabled = false;
+        createBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        joinBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2800);
+    }
+
+    // ==========================================
+    // アプリモード切替（ローカル vs オンライン）
+    // ==========================================
+    window.switchAppMode = function(mode) {
+      if (appMode === mode) return;
+      appMode = mode;
+
+      const localTab = document.getElementById('tabLocalBtn');
+      const onlineTab = document.getElementById('tabOnlineBtn');
+
+      if (mode === 'local') {
+        localTab.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-indigo-600 text-white shadow-sm';
+        onlineTab.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-slate-600 hover:text-slate-900';
+
+        cleanupOnlineRoomSubscription();
+
+        document.getElementById('localControlsPanel').classList.remove('hidden');
+        document.getElementById('onlineLobbyPanel').classList.add('hidden');
+        document.getElementById('onlineMatchHeader').classList.add('hidden');
+        document.getElementById('gamePlayArea').classList.remove('hidden');
+        document.getElementById('localActionButtons').classList.remove('hidden');
+        document.getElementById('rematchBtn').textContent = '🔄 もう一回！';
+
+        initBoard();
+      } else {
+        onlineTab.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-indigo-600 text-white shadow-sm';
+        localTab.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-slate-600 hover:text-slate-900';
+
+        const onlineNameInput = document.getElementById('onlineUserNameInput');
+        if (onlineNameInput) onlineNameInput.value = primaryUserName;
+
+        document.getElementById('localControlsPanel').classList.add('hidden');
+        document.getElementById('onlineLobbyPanel').classList.remove('hidden');
+        document.getElementById('lobbyEntryView').classList.remove('hidden');
+        document.getElementById('roomWaitingView').classList.add('hidden');
+        document.getElementById('gamePlayArea').classList.add('hidden');
+        updateOnlineAvailabilityUI();
+      }
+    };
+
+    // ==========================================
+    // オンラインロビー・ルーム管理ロジック（最大4人対応）
+    // ==========================================
+    function getRoomDocRef(code) {
+      return doc(fbDb, 'artifacts', appId, 'public', 'data', 'flip_ttt_rooms', code);
+    }
+
+    window.createOnlineRoom = async function() {
+      if (!firebaseReady || !currentUser) {
+        showToast('オンライン接続が準備できていません');
+        return;
+      }
+
+      const btn = document.getElementById('createRoomBtn');
+      btn.disabled = true;
+      btn.textContent = '作成中...';
+
+      try {
+        let code = '';
+        for (let attempt = 0; attempt < 15; attempt++) {
+          const candidate = String(Math.floor(1000 + Math.random() * 9000));
+          const snap = await getDoc(getRoomDocRef(candidate));
+          if (!snap.exists()) {
+            code = candidate;
+            break;
+          }
+        }
+        if (!code) code = String(Math.floor(1000 + Math.random() * 9000));
+
+        const myName = (document.getElementById('onlineUserNameInput')?.value || primaryUserName).trim().slice(0, 8) || 'あなた';
+        syncPrimaryUserName(myName);
+
+        const initialRoom = {
+          roomCode: code,
+          hostUid: currentUser.uid,
+          status: 'waiting',
+          playerCount: 2,
+          boardSize: 9,
+          winRule: '4',
+          randomInit: true,
+          excitingMode: true,
+          randomizeSeats: false,
+          enabledSpecials: { ...DEFAULT_ENABLED_SPECIALS },
+          rotationOrderJson: JSON.stringify(['O', 'X']),
+          turnCount: 0,
+          slots: {
+            '1': { uid: currentUser.uid, type: 'human', label: myName },
+            '2': { uid: null, type: 'empty', label: '空き枠' },
+            '3': { uid: null, type: 'empty', label: '空き枠' },
+            '4': { uid: null, type: 'empty', label: '空き枠' }
+          },
+          boardJson: '[]',
+          shieldJson: '[]',
+          currentPlayer: PLAYER_O,
+          currentSpecial: SPECIAL_NORMAL,
+          moveSeq: 0,
+          lastMoveJson: 'null',
+          outcomeJson: 'null',
+          updatedAt: Date.now()
+        };
+
+        await setDoc(getRoomDocRef(code), initialRoom);
+        subscribeToOnlineRoom(code);
+        showToast(`ルーム ${code} を作成しました！`);
+      } catch (err) {
+        console.error(err);
+        showToast('ルーム作成に失敗しました');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '＋ 新しいルームを作る';
+      }
+    };
+
+    window.joinOnlineRoom = async function() {
+      if (!firebaseReady || !currentUser) {
+        showToast('オンライン接続が準備できていません');
+        return;
+      }
+
+      const raw = document.getElementById('joinCodeInput').value.trim();
+      if (!/^\d{4}$/.test(raw)) {
+        showToast('4桁の数字ルームコードを入力してください');
+        return;
+      }
+
+      const btn = document.getElementById('joinRoomBtn');
+      btn.disabled = true;
+
+      try {
+        const ref = getRoomDocRef(raw);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          showToast(`ルーム ${raw} が見つかりません`);
+          return;
+        }
+
+        const data = snap.data();
+        const slots = { ...data.slots };
+        const myName = (document.getElementById('onlineUserNameInput')?.value || primaryUserName).trim().slice(0, 8) || 'あなた';
+        syncPrimaryUserName(myName);
+
+        let assignedSlot = null;
+        for (const key of ['1', '2', '3', '4']) {
+          if (slots[key]?.uid === currentUser.uid) {
+            assignedSlot = Number(key);
+            slots[key].label = myName;
+            break;
+          }
+        }
+
+        if (!assignedSlot) {
+          if (data.status !== 'waiting') {
+            showToast('このルームは既に対戦が始まっています');
+            return;
+          }
+          const maxSlot = data.playerCount || 2;
+          for (let s = 1; s <= maxSlot; s++) {
+            const key = String(s);
+            if (!slots[key] || slots[key].type === 'empty') {
+              slots[key] = {
+                uid: currentUser.uid,
+                type: 'human',
+                label: myName
+              };
+              assignedSlot = s;
+              break;
+            }
+          }
+        }
+
+        if (!assignedSlot) {
+          showToast('このルームは満員です');
+          return;
+        }
+
+        await updateDoc(ref, {
+          slots,
+          updatedAt: Date.now()
+        });
+
+        subscribeToOnlineRoom(raw);
+        showToast(`ルーム ${raw} に参加しました！`);
+      } catch (err) {
+        console.error(err);
+        showToast('ルーム参加に失敗しました');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    function subscribeToOnlineRoom(code) {
+      cleanupOnlineRoomSubscription();
+      onlineRoomCode = code;
+      lastRenderedMoveSeq = -1;
+
+      roomUnsubscribe = onSnapshot(
+        getRoomDocRef(code),
+        (snap) => {
+          if (!snap.exists()) {
+            showToast('ルームが解散されました');
+            leaveOnlineRoom(false);
+            return;
+          }
+          onlineRoomData = snap.data();
+          handleOnlineRoomSnapshot(onlineRoomData);
+        },
+        (err) => {
+          console.error('Room snapshot error:', err);
+          showToast('通信エラーが発生しました');
+        }
+      );
+    }
+
+    function cleanupOnlineRoomSubscription() {
+      if (roomUnsubscribe) {
+        roomUnsubscribe();
+        roomUnsubscribe = null;
+      }
+      if (onlineCpuTimeout) {
+        clearTimeout(onlineCpuTimeout);
+        onlineCpuTimeout = null;
+      }
+      onlineRoomCode = null;
+      onlineRoomData = null;
+      myPlayerSlot = null;
+    }
+
+    window.leaveOnlineRoom = async function(updateFirestore = true) {
+      const code = onlineRoomCode;
+      const data = onlineRoomData;
+      const slot = myPlayerSlot;
+
+      cleanupOnlineRoomSubscription();
+
+      if (updateFirestore && code && data && currentUser && firebaseReady) {
+        try {
+          if (slot && data.status === 'waiting') {
+            const slots = { ...data.slots };
+            slots[String(slot)] = { uid: null, type: 'empty', label: '空き枠' };
+            await updateDoc(getRoomDocRef(code), { slots, updatedAt: Date.now() });
+          }
+        } catch (e) {
+          console.warn('Leave room update skipped:', e);
+        }
+      }
+
+      document.getElementById('lobbyEntryView').classList.remove('hidden');
+      document.getElementById('roomWaitingView').classList.add('hidden');
+      document.getElementById('onlineLobbyPanel').classList.remove('hidden');
+      document.getElementById('gamePlayArea').classList.add('hidden');
+      document.getElementById('onlineMatchHeader').classList.add('hidden');
+    };
+
+    function copyTextFallback(text, successMsg) {
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(successMsg);
+    }
+
+    window.copyRoomCode = function() {
+      if (!onlineRoomCode) return;
+      copyTextFallback(onlineRoomCode, `ルーム番号「${onlineRoomCode}」をコピーしました！`);
+    };
+
+    window.copyInviteLink = function() {
+      if (!onlineRoomCode) return;
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', onlineRoomCode);
+      copyTextFallback(url.toString(), `招待リンクをコピーしました！友達に送ってください`);
+    };
+
+    function isOnlineHost() {
+      return !!(onlineRoomData && currentUser && onlineRoomData.hostUid === currentUser.uid);
+    }
+
+    window.updateOnlineRoomSettings = async function(patch) {
+      if (!isOnlineHost() || !onlineRoomCode || !onlineRoomData) return;
+      const nextSettings = {
+        playerCount: patch.playerCount ?? onlineRoomData.playerCount,
+        boardSize: patch.boardSize ?? onlineRoomData.boardSize,
+        winRule: patch.winRule ?? onlineRoomData.winRule,
+        randomInit: patch.randomInit ?? onlineRoomData.randomInit,
+        excitingMode: patch.excitingMode ?? onlineRoomData.excitingMode,
+        randomizeSeats: patch.randomizeSeats ?? onlineRoomData.randomizeSeats ?? false,
+        enabledSpecials: patch.enabledSpecials ?? onlineRoomData.enabledSpecials ?? { ...DEFAULT_ENABLED_SPECIALS }
+      };
+
+      if (nextSettings.boardSize === 5 && nextSettings.winRule === '5') {
+        nextSettings.winRule = '4';
+      }
+
+      const slots = { ...onlineRoomData.slots };
+      for (let s = nextSettings.playerCount + 1; s <= 4; s++) {
+        const key = String(s);
+        if (slots[key]?.type === 'human') {
+          slots[key] = { uid: null, type: 'empty', label: '空き枠' };
+        }
+      }
+
+      await updateDoc(getRoomDocRef(onlineRoomCode), {
+        ...nextSettings,
+        rotationOrderJson: JSON.stringify(getDefaultRotationOrder(nextSettings.playerCount)),
+        slots,
+        updatedAt: Date.now()
+      });
+    };
+
+    window.toggleOnlineSetting = function(key) {
+      if (!isOnlineHost() || !onlineRoomData) return;
+      updateOnlineRoomSettings({ [key]: !onlineRoomData[key] });
+    };
+
+    window.toggleOnlineSpecialCard = function(specialKey) {
+      if (!isOnlineHost() || !onlineRoomData) return;
+      const currentMap = { ...DEFAULT_ENABLED_SPECIALS, ...(onlineRoomData.enabledSpecials || {}) };
+      currentMap[specialKey] = !currentMap[specialKey];
+      updateOnlineRoomSettings({ enabledSpecials: currentMap });
+    };
+
+    window.startOnlineGame = async function() {
+      if (!isOnlineHost() || !onlineRoomCode || !onlineRoomData) return;
+
+      const pCount = onlineRoomData.playerCount;
+      const bSize = onlineRoomData.boardSize;
+      const wRule = onlineRoomData.winRule;
+      const rInit = onlineRoomData.randomInit;
+      const exMode = onlineRoomData.excitingMode;
+      const shouldRandomizeSeats = !!onlineRoomData.randomizeSeats;
+      const enabledSp = { ...DEFAULT_ENABLED_SPECIALS, ...(onlineRoomData.enabledSpecials || {}) };
+
+      const slots = { ...onlineRoomData.slots };
+      const activeParticipants = [];
+      for (let s = 1; s <= pCount; s++) {
+        const key = String(s);
+        if (slots[key] && slots[key].type === 'human') {
+          activeParticipants.push({ ...slots[key] });
+        } else {
+          activeParticipants.push({ uid: null, type: 'cpu', label: 'CPU' });
+        }
+      }
+
+      if (shouldRandomizeSeats && activeParticipants.length > 1) {
+        for (let i = activeParticipants.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [activeParticipants[i], activeParticipants[j]] = [activeParticipants[j], activeParticipants[i]];
+        }
+      }
+
+      let cpuSerial = 0;
+      const totalCpus = activeParticipants.filter(p => p.type === 'cpu').length;
+      for (let s = 1; s <= 4; s++) {
+        const key = String(s);
+        if (s > pCount) {
+          slots[key] = { uid: null, type: 'disabled', label: 'なし' };
+        } else {
+          const p = activeParticipants[s - 1];
+          if (p.type === 'cpu') {
+            cpuSerial++;
+            slots[key] = {
+              uid: null,
+              type: 'cpu',
+              label: totalCpus === 1 ? 'CPU' : `CPU${cpuSerial}`
+            };
+          } else {
+            slots[key] = p;
+          }
+        }
+      }
+
+      playerCount = pCount;
+      BOARD_SIZE = bSize;
+      winRule = wRule;
+      randomInitEnabled = rInit;
+      excitingModeEnabled = exMode;
+      rotationOrder = getDefaultRotationOrder(pCount);
+      turnCount = 0;
+
+      const freshBoard = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(EMPTY));
+      const freshShields = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(false));
+      if (randomInitEnabled) {
+        generateInitialBoardPieces(freshBoard);
+      }
+
+      const firstSpecial = drawSpecialPiece(excitingModeEnabled, 0, pCount, enabledSp);
+
+      await updateDoc(getRoomDocRef(onlineRoomCode), {
+        status: 'playing',
+        slots,
+        boardJson: JSON.stringify(freshBoard),
+        shieldJson: JSON.stringify(freshShields),
+        rotationOrderJson: JSON.stringify(rotationOrder),
+        turnCount: 0,
+        currentPlayer: PLAYER_O,
+        currentSpecial: firstSpecial,
+        moveSeq: (onlineRoomData.moveSeq || 0) + 1,
+        lastMoveJson: 'null',
+        outcomeJson: 'null',
+        updatedAt: Date.now()
+      });
+    };
+
+    function handleOnlineRoomSnapshot(data) {
+      if (appMode !== 'online') return;
+
+      myPlayerSlot = null;
+      if (currentUser && data.slots) {
+        for (const key of ['1', '2', '3', '4']) {
+          if (data.slots[key]?.uid === currentUser.uid) {
+            myPlayerSlot = Number(key);
+            break;
+          }
+        }
+      }
+
+      document.getElementById('mainTitle').innerHTML = `反転マルバツ <span class="text-indigo-600">${data.boardSize}×${data.boardSize}</span>`;
+
+      if (data.status === 'waiting') {
+        document.getElementById('onlineLobbyPanel').classList.remove('hidden');
+        document.getElementById('lobbyEntryView').classList.add('hidden');
+        document.getElementById('roomWaitingView').classList.remove('hidden');
+        document.getElementById('gamePlayArea').classList.add('hidden');
+        renderWaitingRoomUI(data);
+        return;
+      }
+
+      document.getElementById('onlineLobbyPanel').classList.add('hidden');
+      document.getElementById('gamePlayArea').classList.remove('hidden');
+      document.getElementById('onlineMatchHeader').classList.remove('hidden');
+      document.getElementById('localActionButtons').classList.add('hidden');
+
+      document.getElementById('activeRoomCode').textContent = data.roomCode;
+      document.getElementById('myOnlineRoleBadge').textContent = myPlayerSlot
+        ? `あなたは P${myPlayerSlot} (${PLAYER_TO_SYMBOL[myPlayerSlot]})`
+        : '👀 観戦モード';
+
+      playerCount = data.playerCount;
+      BOARD_SIZE = data.boardSize;
+      winRule = data.winRule;
+      randomInitEnabled = data.randomInit;
+      excitingModeEnabled = data.excitingMode;
+      board = JSON.parse(data.boardJson || '[]');
+      shieldBoard = JSON.parse(data.shieldJson || '[]');
+      if (!shieldBoard.length) {
+        shieldBoard = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(false));
+      }
+      rotationOrder = JSON.parse(data.rotationOrderJson || JSON.stringify(getDefaultRotationOrder(playerCount)));
+      turnCount = data.turnCount || 0;
+      currentPlayer = data.currentPlayer;
+      currentSpecial = data.currentSpecial || SPECIAL_NORMAL;
+      gameOver = data.status === 'finished';
+
+      const parsedLastMove = JSON.parse(data.lastMoveJson || 'null');
+      const parsedOutcome = JSON.parse(data.outcomeJson || 'null');
+
+      const isNewStep = data.moveSeq !== lastRenderedMoveSeq;
+      lastRenderedMoveSeq = data.moveSeq;
+
+      if (gameOver && parsedOutcome) {
+        winningCells = parsedOutcome.winningCells || [];
+        renderBoard(isNewStep ? parsedLastMove : null);
+        showResultBanner(parsedOutcome);
+        document.getElementById('rematchBtn').textContent = isOnlineHost() ? '🔄 同じルームで再戦' : 'ホストの再戦待ち';
+        document.getElementById('rematchBtn').disabled = !isOnlineHost();
+      } else {
+        winningCells = [];
+        document.getElementById('resultBanner').classList.add('hidden');
+        renderBoard(isNewStep ? parsedLastMove : null);
+      }
+
+      updateUI();
+
+      if (isOnlineHost() && !gameOver) {
+        const activeSlot = data.slots?.[String(currentPlayer)];
+        if (activeSlot && activeSlot.type === 'cpu') {
+          clearTimeout(onlineCpuTimeout);
+          onlineCpuTimeout = setTimeout(() => {
+            executeOnlineCpuTurn();
+          }, 550);
+        }
+      }
+    }
+
+    function renderWaitingRoomUI(data) {
+      document.getElementById('displayRoomCode').textContent = data.roomCode;
+      const host = isOnlineHost();
+      document.getElementById('hostConfigBadge').textContent = host ? '👑 あなたがホストです' : '👤 ホストが設定中';
+
+      const slotsContainer = document.getElementById('waitingSlotsList');
+      slotsContainer.innerHTML = '';
+      const maxSlot = data.playerCount || 2;
+      const slotIcons = { 1: '◯', 2: '✕', 3: '△', 4: '□' };
+      const slotColors = {
+        1: 'bg-rose-100 text-rose-600',
+        2: 'bg-sky-100 text-sky-600',
+        3: 'bg-amber-100 text-amber-600',
+        4: 'bg-emerald-100 text-emerald-600'
+      };
+
+      for (let s = 1; s <= maxSlot; s++) {
+        const slot = data.slots?.[String(s)] || { type: 'empty' };
+        const isMe = currentUser && slot.uid === currentUser.uid;
+        const isHuman = slot.type === 'human';
+
+        const card = document.createElement('div');
+        card.className = `p-2.5 rounded-2xl border flex items-center gap-2.5 ${
+          isHuman ? 'bg-white border-indigo-200 shadow-2xs' : 'bg-slate-100/70 border-dashed border-slate-300'
+        }`;
+
+        card.innerHTML = `
+          <div class="w-8 h-8 rounded-xl ${slotColors[s]} flex items-center justify-center font-black text-base shrink-0">
+            ${slotIcons[s]}
+          </div>
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold text-slate-400">PLAYER ${s}</div>
+            <div class="text-xs font-extrabold ${isHuman ? 'text-slate-800' : 'text-slate-400'} truncate">
+              ${isHuman ? (isMe ? `👤 ${slot.label || 'あなた'} (自分)` : `👤 ${slot.label || 'プレイヤー'}`) : '🤖 空き (開始時CPU)'}
+            </div>
+          </div>
+        `;
+        slotsContainer.appendChild(card);
+      }
+
+      const activeBtn = 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white';
+      const normalBtn = 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-600';
+
+      [2, 3, 4].forEach(cnt => {
+        const b = document.getElementById(`onlineCount${cnt}Btn`);
+        b.className = data.playerCount === cnt ? activeBtn : normalBtn;
+        b.disabled = !host;
+      });
+
+      [5, 7, 9].forEach(sz => {
+        const b = document.getElementById(`onlineSize${sz}Btn`);
+        b.className = data.boardSize === sz ? activeBtn : normalBtn;
+        b.disabled = !host;
+      });
+
+      const ruleSel = document.getElementById('onlineWinRuleSelect');
+      ruleSel.value = data.winRule;
+      ruleSel.disabled = !host;
+
+      const randBtn = document.getElementById('onlineRandomBtn');
+      randBtn.textContent = `🎲 初期ランダム: ${data.randomInit ? 'ON' : 'OFF'}`;
+      randBtn.className = data.randomInit
+        ? 'px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-100 text-indigo-700 border border-indigo-200'
+        : 'px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-200/70 text-slate-600';
+      randBtn.disabled = !host;
+
+      const exBtn = document.getElementById('onlineExcitingBtn');
+      exBtn.textContent = `🔥 エキサイティング: ${data.excitingMode ? 'ON' : 'OFF'}`;
+      exBtn.className = data.excitingMode
+        ? 'px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300'
+        : 'px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-200/70 text-slate-600';
+      exBtn.disabled = !host;
+
+      const randOrderCb = document.getElementById('onlineRandomOrderCheckbox');
+      if (randOrderCb) {
+        randOrderCb.checked = !!data.randomizeSeats;
+        randOrderCb.disabled = !host;
+      }
+
+      // 特殊カード個別選択UIの描画（友人戦専用）
+      const customBox = document.getElementById('onlineSpecialCustomBox');
+      const togglesContainer = document.getElementById('onlineSpecialTogglesContainer');
+      if (data.excitingMode) {
+        customBox.classList.remove('hidden');
+        togglesContainer.innerHTML = '';
+        const enabledMap = { ...DEFAULT_ENABLED_SPECIALS, ...(data.enabledSpecials || {}) };
+        ALL_SPECIAL_LIST.forEach(sp => {
+          if (sp.key === SPECIAL_REVERSE && data.playerCount < 3) return;
+          const isOn = !!enabledMap[sp.key];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = !host;
+          btn.onclick = () => toggleOnlineSpecialCard(sp.key);
+          btn.className = `px-2.5 py-1 rounded-xl text-[11px] font-extrabold border transition-all ${
+            isOn
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+              : 'bg-white text-slate-400 border-slate-200 line-through'
+          } ${!host ? 'cursor-default opacity-90' : 'hover:opacity-90 active:scale-95'}`;
+          btn.textContent = `${sp.icon} ${sp.name}`;
+          togglesContainer.appendChild(btn);
+        });
+      } else {
+        customBox.classList.add('hidden');
+      }
+
+      if (host) {
+        document.getElementById('hostStartArea').classList.remove('hidden');
+        document.getElementById('guestWaitArea').classList.add('hidden');
+      } else {
+        document.getElementById('hostStartArea').classList.add('hidden');
+        document.getElementById('guestWaitArea').classList.remove('hidden');
+      }
+    }
+
+    async function submitOnlineMove(r, c, moverPlayer) {
+      if (!onlineRoomCode || !onlineRoomData || gameOver) return;
+
+      const nextBoard = board.map(row => [...row]);
+      const nextShields = shieldBoard.map(row => [...row]);
+      const nextTurnCount = turnCount + 1;
+
+      const moveResult = applyMoveToBoard(nextBoard, nextShields, r, c, moverPlayer, currentSpecial, rotationOrder);
+      const updatedOrder = moveResult.newRotationOrder || rotationOrder;
+      const outcome = evaluateBoardState(nextBoard, moverPlayer);
+
+      if (outcome.isFinished) {
+        await updateDoc(getRoomDocRef(onlineRoomCode), {
+          status: 'finished',
+          boardJson: JSON.stringify(nextBoard),
+          shieldJson: JSON.stringify(nextShields),
+          rotationOrderJson: JSON.stringify(updatedOrder),
+          turnCount: nextTurnCount,
+          currentSpecial: SPECIAL_NORMAL,
+          moveSeq: (onlineRoomData.moveSeq || 0) + 1,
+          lastMoveJson: JSON.stringify(moveResult),
+          outcomeJson: JSON.stringify(outcome),
+          updatedAt: Date.now()
+        });
+      } else {
+        const nextPlayer = getNextPlayer(moverPlayer);
+        const enabledSp = { ...DEFAULT_ENABLED_SPECIALS, ...(onlineRoomData.enabledSpecials || {}) };
+        const nextSpecial = drawSpecialPiece(onlineRoomData.excitingMode, nextTurnCount, onlineRoomData.playerCount, enabledSp);
+        await updateDoc(getRoomDocRef(onlineRoomCode), {
+          boardJson: JSON.stringify(nextBoard),
+          shieldJson: JSON.stringify(nextShields),
+          rotationOrderJson: JSON.stringify(updatedOrder),
+          turnCount: nextTurnCount,
+          currentPlayer: nextPlayer,
+          currentSpecial: nextSpecial,
+          moveSeq: (onlineRoomData.moveSeq || 0) + 1,
+          lastMoveJson: JSON.stringify(moveResult),
+          updatedAt: Date.now()
+        });
+      }
+    }
+
+    async function executeOnlineCpuTurn() {
+      if (!isOnlineHost() || !onlineRoomData || gameOver) return;
+      const activeSlot = onlineRoomData.slots?.[String(currentPlayer)];
+      if (!activeSlot || activeSlot.type !== 'cpu') return;
+
+      const best = computeBestCpuMove(board, shieldBoard, currentPlayer, currentSpecial, rotationOrder);
+      if (best) {
+        await submitOnlineMove(best.r, best.c, currentPlayer);
+      }
+    }
+
+    window.handleRematchClick = function() {
+      if (appMode === 'online') {
+        if (isOnlineHost()) startOnlineGame();
+      } else {
+        resetGame();
+      }
+    };
+
+    // ==========================================
+    // ローカル対戦・共通盤面初期化ロジック
+    // ==========================================
+    function initBoard() {
+      if (localCpuTimeout) {
+        clearTimeout(localCpuTimeout);
+        localCpuTimeout = null;
+      }
+      if (appMode === 'local' && (!localSeats || localSeats.length !== playerCount)) {
+        buildDefaultLocalSeats();
+      }
+
+      board = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(EMPTY));
+      shieldBoard = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(false));
+      currentPlayer = PLAYER_O;
+      currentSpecial = SPECIAL_NORMAL;
+      rotationOrder = getDefaultRotationOrder(playerCount);
+      turnCount = 0;
+      gameOver = false;
+      winningCells = [];
+      lastMoveInfo = null;
+      history = [];
+      isCpuThinking = false;
+      hoverCell = null;
+      lastWarnedTurnKey = '';
+
+      if (randomInitEnabled) {
+        generateInitialBoardPieces(board);
+      }
+
+      currentSpecial = drawSpecialPiece(excitingModeEnabled, 0, playerCount, DEFAULT_ENABLED_SPECIALS);
+
+      document.getElementById('resultBanner').classList.add('hidden');
+      renderBoard();
+      updateUI();
+
+      if (appMode === 'local' && !gameOver && isCpuPlayer(currentPlayer)) {
+        isCpuThinking = true;
+        updateUI();
+        localCpuTimeout = setTimeout(() => {
+          makeLocalCpuMove();
+        }, 500);
+      }
+    }
+
+    function getCurrentPerSpecialRate(tCount = turnCount) {
+      const maxExpectedTurns = Math.max(18, Math.floor(BOARD_SIZE * BOARD_SIZE * 0.65));
+      const progress = Math.min(1, tCount / maxExpectedTurns);
+      return 0.03 + 0.07 * progress;
+    }
+
+    function getActiveSpecialPool(pCount = playerCount, enabledMap = DEFAULT_ENABLED_SPECIALS) {
+      const basePool = pCount >= 3
+        ? [SPECIAL_BOMB, SPECIAL_LASER, SPECIAL_MAGNET, SPECIAL_SHIELD, SPECIAL_ROULETTE, SPECIAL_OTHELLO, SPECIAL_REVERSE]
+        : [SPECIAL_BOMB, SPECIAL_LASER, SPECIAL_MAGNET, SPECIAL_SHIELD, SPECIAL_ROULETTE, SPECIAL_OTHELLO];
+      return basePool.filter(k => enabledMap[k] !== false);
+    }
+
+    function drawSpecialPiece(isExciting, tCount = turnCount, pCount = playerCount, enabledMap = DEFAULT_ENABLED_SPECIALS) {
+      if (!isExciting) return SPECIAL_NORMAL;
+      const pool = getActiveSpecialPool(pCount, enabledMap);
+      if (pool.length === 0) return SPECIAL_NORMAL;
+
+      const perRate = getCurrentPerSpecialRate(tCount);
+      const rand = Math.random();
+      const idx = Math.floor(rand / perRate);
+      if (idx >= 0 && idx < pool.length) {
+        return pool[idx];
+      }
+      return SPECIAL_NORMAL;
+    }
+
+    function getInitialPieceCountPerPlayer() {
+      let base = 4;
+      if (playerCount === 4) {
+        if (BOARD_SIZE === 5) base = 1;
+        else if (BOARD_SIZE === 7) base = 2;
+        else base = 2;
+      } else if (playerCount === 3) {
+        if (BOARD_SIZE === 5) base = 1;
+        else if (BOARD_SIZE === 7) base = 2;
+        else base = 3;
+      } else {
+        if (BOARD_SIZE === 5) base = 2;
+        else if (BOARD_SIZE === 7) base = 3;
+        else base = 4;
+      }
+      return excitingModeEnabled ? base * 2 : base;
+    }
+
+    function generateInitialBoardPieces(targetBoard) {
+      const perPlayer = getInitialPieceCountPerPlayer();
+      const targetLen = getTargetLineLength();
+      const checkLen = targetLen ? Math.min(targetLen, 3) : 3;
+      const players = getActivePlayerIds();
+      let attempts = 0;
+
+      while (attempts < 60) {
+        attempts++;
+        for (let r = 0; r < BOARD_SIZE; r++) {
+          for (let c = 0; c < BOARD_SIZE; c++) {
+            targetBoard[r][c] = EMPTY;
+          }
+        }
+
+        const coords = [];
+        for (let r = 0; r < BOARD_SIZE; r++) {
+          for (let c = 0; c < BOARD_SIZE; c++) {
+            coords.push({ r, c });
+          }
+        }
+        for (let i = coords.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [coords[i], coords[j]] = [coords[j], coords[i]];
+        }
+
+        let idx = 0;
+        for (const p of players) {
+          for (let k = 0; k < perPlayer; k++) {
+            if (idx < coords.length) {
+              targetBoard[coords[idx].r][coords[idx].c] = p;
+              idx++;
+            }
+          }
+        }
+
+        const lines = findAllLines(targetBoard, checkLen);
+        if (lines.length === 0) break;
+      }
+    }
+
+    window.resetGame = function() {
+      initBoard();
+    };
+
+    window.setBoardSize = function(newSize) {
+      if (BOARD_SIZE === newSize) return;
+      BOARD_SIZE = newSize;
+      document.getElementById('mainTitle').innerHTML = `反転マルバツ <span class="text-indigo-600">${BOARD_SIZE}×${BOARD_SIZE}</span>`;
+
+      [5, 7, 9].forEach(sz => {
+        const btn = document.getElementById(`size${sz}Btn`);
+        btn.className = sz === BOARD_SIZE
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-indigo-600 shadow-sm'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+      });
+
+      const winSelect = document.getElementById('winRuleSelect');
+      if (BOARD_SIZE === 5 && winRule === '5') {
+        winRule = '4';
+        winSelect.value = '4';
+      }
+      initBoard();
+    };
+
+    window.setPlayerCount = function(count) {
+      if (playerCount === count) return;
+      playerCount = count;
+      if (cpuCount >= playerCount) {
+        cpuCount = playerCount - 1;
+      }
+      buildDefaultLocalSeats();
+      updateSelectorButtons();
+      initBoard();
+    };
+
+    window.setCpuCount = function(count) {
+      if (count >= playerCount) return;
+      if (cpuCount === count) return;
+      cpuCount = count;
+      buildDefaultLocalSeats();
+      updateSelectorButtons();
+      initBoard();
+    };
+
+    function updateSelectorButtons() {
+      const activeClass = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-indigo-600 shadow-sm';
+      const inactiveClass = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+      const cpuActiveClass = 'px-2 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-indigo-600 shadow-sm';
+      const cpuInactiveClass = 'px-2 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+      const disabledClass = 'px-2 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 cursor-not-allowed opacity-50';
+
+      [2, 3, 4].forEach(cnt => {
+        document.getElementById(`count${cnt}Btn`).className = playerCount === cnt ? activeClass : inactiveClass;
+      });
+
+      [0, 1, 2, 3].forEach(c => {
+        const btn = document.getElementById(`cpu${c}Btn`);
+        if (c >= playerCount) {
+          btn.disabled = true;
+          btn.className = disabledClass;
+        } else {
+          btn.disabled = false;
+          btn.className = cpuCount === c ? cpuActiveClass : cpuInactiveClass;
+        }
+      });
+    }
+
+    function isCpuPlayer(player) {
+      if (appMode === 'online') {
+        const slot = onlineRoomData?.slots?.[String(player)];
+        return slot?.type === 'cpu';
+      }
+      const seat = localSeats[player - 1];
+      if (seat) return !!seat.isCpu;
+      if (cpuCount === 0) return false;
+      return player > (playerCount - cpuCount);
+    }
+
+    function canHumanInteractNow() {
+      if (gameOver || isCpuThinking) return false;
+      if (appMode === 'online') {
+        return myPlayerSlot !== null && currentPlayer === myPlayerSlot && !isCpuPlayer(currentPlayer);
+      }
+      return !isCpuPlayer(currentPlayer);
+    }
+
+    function getPlayerRoleInfo(player) {
+      const mark = PLAYER_TO_SYMBOL[player] || '◯';
+      if (appMode === 'online' && onlineRoomData?.slots) {
+        const slot = onlineRoomData.slots[String(player)];
+        if (slot?.type === 'cpu') {
+          const cpuName = slot.label || 'CPU';
+          return { label: `${cpuName} (${mark})`, badge: `🤖 ${cpuName}` };
+        }
+        const dispName = slot?.label || `P${player}`;
+        return { label: `${dispName} (${mark})`, badge: `👤 ${dispName}` };
+      }
+
+      const seat = localSeats[player - 1];
+      if (seat) {
+        if (seat.isCpu) {
+          return { label: `${seat.name} (${mark})`, badge: `🤖 ${seat.name}` };
+        }
+        return { label: `${seat.name} (${mark})`, badge: `👤 ${seat.name}` };
+      }
+
+      return { label: `P${player} (${mark})`, badge: `👤 P${player}` };
+    }
+
+    function getNextPlayer(player) {
+      if (player >= playerCount) return PLAYER_O;
+      return player + 1;
+    }
+
+    window.toggleRandomInit = function() {
+      randomInitEnabled = !randomInitEnabled;
+      const btn = document.getElementById('randomInitToggleBtn');
+      btn.textContent = `🎲 初期ランダム: ${randomInitEnabled ? 'ON' : 'OFF'}`;
+      btn.className = randomInitEnabled
+        ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-100 text-indigo-700 border border-indigo-200 hover:bg-indigo-200 transition-all shadow-2xs'
+        : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition-all';
+      initBoard();
+    };
+
+    window.toggleExcitingMode = function() {
+      excitingModeEnabled = !excitingModeEnabled;
+      const btn = document.getElementById('excitingToggleBtn');
+      btn.textContent = `🔥 エキサイティング: ${excitingModeEnabled ? 'ON' : 'OFF'}`;
+      btn.className = excitingModeEnabled
+        ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition-all shadow-2xs'
+        : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition-all';
+      initBoard();
+    };
+
+    window.changeWinRule = function() {
+      winRule = document.getElementById('winRuleSelect').value;
+      initBoard();
+    };
+
+    window.toggleHelpModal = function(show) {
+      const modal = document.getElementById('helpModal');
+      if (show) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    };
+
+    // ==========================================
+    // 特殊ピース表示メタデータ（全7種）
+    // ==========================================
+    const SPECIAL_META = {
+      [SPECIAL_BOMB]: {
+        icon: '💣',
+        cardText: '💣 爆弾配置！',
+        bannerTitle: '💣 爆弾ドロー！',
+        bannerDesc: '置いたマスと周囲8マス（最大9マス）のコマをすべて消し飛ばします！',
+        bannerClass: 'w-full rounded-2xl px-3.5 py-2.5 shadow-md border-2 bg-rose-50 border-rose-500 text-rose-900 flex items-center justify-between transition-all',
+        borderClass: 'board-danger-bomb',
+        flashClass: 'flash-bomb',
+        overlayBoxClass: 'px-5 py-3 rounded-2xl border-2 border-rose-500 bg-rose-950/90 text-rose-100 shadow-2xl text-center backdrop-blur-md warning-cutin-anim',
+        overlayTitle: '💣 WARNING: BOMB!',
+        overlaySub: '周囲8マスごと消去！',
+        dotClass: 'inline-block w-3 h-3 rounded bg-rose-100 border-2 border-rose-500 shrink-0',
+        hintText: '💣 赤枠のマスがすべて吹き飛び空きマスに戻ります！'
+      },
+      [SPECIAL_LASER]: {
+        icon: '⚡',
+        cardText: '⚡ レーザー！',
+        bannerTitle: '⚡ レーザードロー！',
+        bannerDesc: '置いたマスと同じ縦・横1列にあるすべての既存コマを丸ごと反転させます！',
+        bannerClass: 'w-full rounded-2xl px-3.5 py-2.5 shadow-md border-2 bg-cyan-50 border-cyan-500 text-cyan-950 flex items-center justify-between transition-all',
+        borderClass: 'board-danger-laser',
+        flashClass: 'flash-laser',
+        overlayBoxClass: 'px-5 py-3 rounded-2xl border-2 border-cyan-400 bg-cyan-950/90 text-cyan-100 shadow-2xl text-center backdrop-blur-md warning-cutin-anim',
+        overlayTitle: '⚡ WARNING: LASER!',
+        overlaySub: '縦・横1列を丸ごと反転！',
+        dotClass: 'inline-block w-3 h-3 rounded bg-cyan-100 border-2 border-cyan-500 shrink-0',
+        hintText: '⚡ 水色枠の縦・横1列が丸ごと反転します！'
+      },
+      [SPECIAL_MAGNET]: {
+        icon: '🧲',
+        cardText: '🧲 マグネット！',
+        bannerTitle: '🧲 マグネットドロー！',
+        bannerDesc: '周囲8方向にあるコマが置いたマスに向かってギュッと詰まります（🛡️は不動）！',
+        bannerClass: 'w-full rounded-2xl px-3.5 py-2.5 shadow-md border-2 bg-purple-50 border-purple-500 text-purple-950 flex items-center justify-between transition-all',
+        borderClass: 'board-danger-magnet',
+        flashClass: 'flash-magnet',
+        overlayBoxClass: 'px-5 py-3 rounded-2xl border-2 border-purple-400 bg-purple-950/90 text-purple-100 shadow-2xl text-center backdrop-blur-md warning-cutin-anim',
+        overlayTitle: '🧲 WARNING: MAGNET!',
+        overlaySub: '周囲8方向のコマを中央へ引き寄せ！',
+        dotClass: 'inline-block w-3 h-3 rounded bg-purple-100 border-2 border-purple-500 shrink-0',
+        hintText: '🧲 紫枠のコマが置いたマスに向かって吸い寄せられます！'
+      },
+      [SPECIAL_SHIELD]: {
+        icon: '🛡️',
+        cardText: '🛡️ シールド！',
+        bannerTitle: '🛡️ シールドドロー！',
+        bannerDesc: '置いたマスはあらゆる反転・マグネット移動を無効化します（💣爆弾のみ破壊可能）！',
+        bannerClass: 'w-full rounded-2xl px-3.5 py-2.5 shadow-md border-2 bg-amber-50 border-amber-500 text-amber-950 flex items-center justify-between transition-all',
+        borderClass: 'board-danger-shield',
+        flashClass: 'flash-shield',
+        overlayBoxClass: 'px-5 py-3 rounded-2xl border-2 border-amber-400 bg-amber-950/90 text-amber-100 shadow-2xl text-center backdrop-blur-md warning-cutin-anim',
+        overlayTitle: '🛡️ WARNING: SHIELD!',
+        overlaySub: '置いたマスに鉄壁のバリアを付与！',
+        dotClass: 'inline-block w-3 h-3 rounded bg-amber-100 border-2 border-amber-500 shrink-0',
+        hintText: '🛡️ このマスは二度とひっくり返されず移動もしません！'
+      },
+      [SPECIAL_ROULETTE]: {
+        icon: '🎲',
+        cardText: '🎲 ルーレット！',
+        bannerTitle: '🎲 ルーレットドロー！',
+        bannerDesc: '置いた周囲8マス以外の盤面からランダムで最大4マスが強制反転します！',
+        bannerClass: 'w-full rounded-2xl px-3.5 py-2.5 shadow-md border-2 bg-emerald-50 border-emerald-500 text-emerald-950 flex items-center justify-between transition-all',
+        borderClass: 'board-danger-roulette',
+        flashClass: 'flash-roulette',
+        overlayBoxClass: 'px-5 py-3 rounded-2xl border-2 border-emerald-400 bg-emerald-950/90 text-emerald-100 shadow-2xl text-center backdrop-blur-md warning-cutin-anim',
+        overlayTitle: '🎲 WARNING: ROULETTE!',
+        overlaySub: '遠くの最大4マスがランダム反転！',
+        dotClass: 'inline-block w-3 h-3 rounded bg-emerald-100 border-2 border-emerald-500 shrink-0',
+        hintText: '🎲 周囲8マス以外のどこかがランダムに最大4マス反転します！'
+      },
+      [SPECIAL_OTHELLO]: {
+        icon: '🎴',
+        cardText: '🎴 オセロ！',
+        bannerTitle: '🎴 オセロドロー！',
+        bannerDesc: '周囲8方向で一番近い自分のマークとの間にあるコマを一気に自分のマークに変えます！',
+        bannerClass: 'w-full rounded-2xl px-3.5 py-2.5 shadow-md border-2 bg-indigo-50 border-indigo-500 text-indigo-950 flex items-center justify-between transition-all',
+        borderClass: 'board-danger-othello',
+        flashClass: 'flash-othello',
+        overlayBoxClass: 'px-5 py-3 rounded-2xl border-2 border-indigo-400 bg-indigo-950/90 text-indigo-100 shadow-2xl text-center backdrop-blur-md warning-cutin-anim',
+        overlayTitle: '🎴 WARNING: OTHELLO!',
+        overlaySub: '8方向の挟んだコマを全塗り替え！',
+        dotClass: 'inline-block w-3 h-3 rounded bg-indigo-100 border-2 border-indigo-500 shrink-0',
+        hintText: '🎴 藍枠のコマがすべて自分のマークにひっくり返ります！'
+      },
+      [SPECIAL_REVERSE]: {
+        icon: '🔁',
+        cardText: '🔁 リバース！',
+        bannerTitle: '🔁 リバースドロー！',
+        bannerDesc: '上下左右4マスを反転させたあと、反転ローテーション順をランダムシャッフル！',
+        bannerClass: 'w-full rounded-2xl px-3.5 py-2.5 shadow-md border-2 bg-pink-50 border-pink-500 text-pink-950 flex items-center justify-between transition-all',
+        borderClass: 'board-danger-reverse',
+        flashClass: 'flash-reverse',
+        overlayBoxClass: 'px-5 py-3 rounded-2xl border-2 border-pink-400 bg-pink-950/90 text-pink-100 shadow-2xl text-center backdrop-blur-md warning-cutin-anim',
+        overlayTitle: '🔁 WARNING: REVERSE!',
+        overlaySub: '反転ローテーション順をランダムシャッフル！',
+        dotClass: 'inline-block w-3 h-3 rounded bg-pink-100 border-2 border-pink-500 shrink-0',
+        hintText: '🔁 上下左右4マスが反転し、次のターンから反転順がランダムに変化！'
+      }
+    };
+
+    // ==========================================
+    // コア配置＆全7種特殊効果ロジック
+    // ==========================================
+    const DIRS_4 = [
+      { dr: -1, dc: 0 },
+      { dr: 1, dc: 0 },
+      { dr: 0, dc: -1 },
+      { dr: 0, dc: 1 }
+    ];
+
+    const DIRS_8 = [
+      { dr: -1, dc: 0 },
+      { dr: 1, dc: 0 },
+      { dr: 0, dc: -1 },
+      { dr: 0, dc: 1 },
+      { dr: -1, dc: -1 },
+      { dr: -1, dc: 1 },
+      { dr: 1, dc: -1 },
+      { dr: 1, dc: 1 }
+    ];
+
+    function isValidCoord(r, c) {
+      return r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE;
+    }
+
+    function getFlipTargets(targetBoard, targetShields, r, c) {
+      const targets = [];
+      for (const { dr, dc } of DIRS_4) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (isValidCoord(nr, nc) && targetBoard[nr][nc] !== EMPTY && !targetShields[nr][nc]) {
+          targets.push({ r: nr, c: nc });
+        }
+      }
+      return targets;
+    }
+
+    function getBombTargets(r, c) {
+      const targets = [];
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (isValidCoord(nr, nc)) targets.push({ r: nr, c: nc });
+        }
+      }
+      return targets;
+    }
+
+    function getLaserTargets(targetBoard, targetShields, r, c) {
+      const targets = [];
+      for (let col = 0; col < BOARD_SIZE; col++) {
+        if (col !== c && targetBoard[r][col] !== EMPTY && !targetShields[r][col]) {
+          targets.push({ r, c: col });
+        }
+      }
+      for (let row = 0; row < BOARD_SIZE; row++) {
+        if (row !== r && targetBoard[row][c] !== EMPTY && !targetShields[row][c]) {
+          targets.push({ r: row, c });
+        }
+      }
+      return targets;
+    }
+
+    /**
+     * オセロ（リバーシ）対象取得：
+     * 周囲8方向それぞれで一番近い自分のマークまでの間にある他プレイヤーコマを返す
+     * 間に空きマスやシールドがあればその方向はひっくり返されない
+     */
+    function getOthelloTargets(targetBoard, targetShields, r, c, player) {
+      const targets = [];
+      for (const { dr, dc } of DIRS_8) {
+        const line = [];
+        let nr = r + dr;
+        let nc = c + dc;
+        while (isValidCoord(nr, nc)) {
+          const val = targetBoard[nr][nc];
+          if (val === EMPTY || targetShields[nr][nc]) {
+            break;
+          }
+          if (val === player) {
+            if (line.length > 0) {
+              targets.push(...line);
+            }
+            break;
+          }
+          line.push({ r: nr, c: nc });
+          nr += dr;
+          nc += dc;
+        }
+      }
+      return targets;
+    }
+
+    function simulateMagnetPull(targetBoard, targetShields, r, c, player) {
+      targetBoard[r][c] = player;
+      const movedDestinations = [];
+
+      for (const { dr, dc } of DIRS_8) {
+        let step = 1;
+        let writeStep = 1;
+        while (true) {
+          const nr = r + dr * step;
+          const nc = c + dc * step;
+          if (!isValidCoord(nr, nc)) break;
+
+          if (targetShields[nr][nc]) {
+            writeStep = step + 1;
+          } else if (targetBoard[nr][nc] !== EMPTY) {
+            const val = targetBoard[nr][nc];
+            if (step !== writeStep) {
+              const destR = r + dr * writeStep;
+              const destC = c + dc * writeStep;
+              targetBoard[destR][destC] = val;
+              targetBoard[nr][nc] = EMPTY;
+              movedDestinations.push({ r: destR, c: destC, fromR: nr, fromC: nc });
+            }
+            writeStep++;
+          }
+          step++;
+        }
+      }
+
+      return movedDestinations;
+    }
+
+    function getMagnetPreviewSources(targetBoard, targetShields, r, c) {
+      const sources = [];
+      for (const { dr, dc } of DIRS_8) {
+        let step = 1;
+        let writeStep = 1;
+        while (true) {
+          const nr = r + dr * step;
+          const nc = c + dc * step;
+          if (!isValidCoord(nr, nc)) break;
+
+          if (targetShields[nr][nc]) {
+            writeStep = step + 1;
+          } else if (targetBoard[nr][nc] !== EMPTY) {
+            if (step !== writeStep) {
+              sources.push({ r: nr, c: nc });
+            }
+            writeStep++;
+          }
+          step++;
+        }
+      }
+      return sources;
+    }
+
+    function getRouletteCandidates(targetBoard, targetShields, r, c) {
+      const candidates = [];
+      for (let row = 0; row < BOARD_SIZE; row++) {
+        for (let col = 0; col < BOARD_SIZE; col++) {
+          if (Math.abs(row - r) <= 1 && Math.abs(col - c) <= 1) continue;
+          if (targetBoard[row][col] !== EMPTY && !targetShields[row][col]) {
+            candidates.push({ r: row, c: col });
+          }
+        }
+      }
+      return candidates;
+    }
+
+    function applyMoveToBoard(targetBoard, targetShields, r, c, player, specialType, order = rotationOrder) {
+      if (specialType === SPECIAL_BOMB) {
+        const blastCoords = getBombTargets(r, c);
+        for (const pos of blastCoords) {
+          targetBoard[pos.r][pos.c] = EMPTY;
+          targetShields[pos.r][pos.c] = false;
+        }
+        return { placed: { r, c }, blastCoords, newRotationOrder: order };
+      }
+
+      if (specialType === SPECIAL_LASER) {
+        targetBoard[r][c] = player;
+        const laserCoords = getLaserTargets(targetBoard, targetShields, r, c);
+        for (const pos of laserCoords) {
+          targetBoard[pos.r][pos.c] = getFlippedPieceWithOrder(targetBoard[pos.r][pos.c], order);
+        }
+        return { placed: { r, c }, laserCoords, newRotationOrder: order };
+      }
+
+      if (specialType === SPECIAL_MAGNET) {
+        const magnetCoords = simulateMagnetPull(targetBoard, targetShields, r, c, player);
+        return { placed: { r, c }, magnetCoords, newRotationOrder: order };
+      }
+
+      if (specialType === SPECIAL_SHIELD) {
+        targetBoard[r][c] = player;
+        targetShields[r][c] = true;
+        return { placed: { r, c }, shielded: { r, c }, newRotationOrder: order };
+      }
+
+      if (specialType === SPECIAL_ROULETTE) {
+        targetBoard[r][c] = player;
+        const candidates = getRouletteCandidates(targetBoard, targetShields, r, c);
+        for (let i = candidates.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+        }
+        const chosen = candidates.slice(0, 4);
+        for (const pos of chosen) {
+          targetBoard[pos.r][pos.c] = getFlippedPieceWithOrder(targetBoard[pos.r][pos.c], order);
+        }
+        return { placed: { r, c }, rouletteCoords: chosen, newRotationOrder: order };
+      }
+
+      if (specialType === SPECIAL_OTHELLO) {
+        targetBoard[r][c] = player;
+        const othelloCoords = getOthelloTargets(targetBoard, targetShields, r, c, player);
+        for (const pos of othelloCoords) {
+          targetBoard[pos.r][pos.c] = player;
+        }
+        return { placed: { r, c }, othelloCoords, newRotationOrder: order };
+      }
+
+      if (specialType === SPECIAL_REVERSE) {
+        targetBoard[r][c] = player;
+        const flippedCoords = getFlipTargets(targetBoard, targetShields, r, c);
+        for (const pos of flippedCoords) {
+          targetBoard[pos.r][pos.c] = getFlippedPieceWithOrder(targetBoard[pos.r][pos.c], order);
+        }
+        const shuffledOrder = generateShuffledCyclicOrder(order);
+        return { placed: { r, c }, flipped: flippedCoords, reversed: true, newRotationOrder: shuffledOrder };
+      }
+
+      targetBoard[r][c] = player;
+      const flippedCoords = getFlipTargets(targetBoard, targetShields, r, c);
+      for (const pos of flippedCoords) {
+        targetBoard[pos.r][pos.c] = getFlippedPieceWithOrder(targetBoard[pos.r][pos.c], order);
+      }
+      return { placed: { r, c }, flipped: flippedCoords, newRotationOrder: order };
+    }
+
+    function handleCellClick(r, c) {
+      if (!canHumanInteractNow()) return;
+      if (board[r][c] !== EMPTY) return;
+
+      if (appMode === 'online') {
+        submitOnlineMove(r, c, currentPlayer);
+      } else {
+        executeLocalMove(r, c);
+      }
+    }
+
+    function executeLocalMove(r, c) {
+      history.push({
+        board: board.map(row => [...row]),
+        shieldBoard: shieldBoard.map(row => [...row]),
+        currentPlayer,
+        currentSpecial,
+        rotationOrder: [...rotationOrder],
+        turnCount
+      });
+
+      const moveResult = applyMoveToBoard(board, shieldBoard, r, c, currentPlayer, currentSpecial, rotationOrder);
+      if (moveResult.newRotationOrder) {
+        rotationOrder = moveResult.newRotationOrder;
+      }
+      turnCount++;
+      lastMoveInfo = moveResult;
+      hoverCell = null;
+      renderBoard(moveResult);
+
+      if (moveResult.reversed) {
+        showToast(`🔁 反転順シャッフル！ ${formatRotationOrderDisplay(rotationOrder)}`);
+      }
+
+      const outcome = evaluateBoardState(board, currentPlayer);
+      if (outcome.isFinished) {
+        gameOver = true;
+        currentSpecial = SPECIAL_NORMAL;
+        winningCells = outcome.winningCells || [];
+        renderBoard();
+        showResultBanner(outcome);
+        updateUI();
+        return;
+      }
+
+      currentPlayer = getNextPlayer(currentPlayer);
+      currentSpecial = drawSpecialPiece(excitingModeEnabled, turnCount, playerCount, DEFAULT_ENABLED_SPECIALS);
+      updateUI();
+
+      if (!gameOver && isCpuPlayer(currentPlayer)) {
+        isCpuThinking = true;
+        updateUI();
+        localCpuTimeout = setTimeout(() => {
+          makeLocalCpuMove();
+        }, 450);
+      }
+    }
+
+    window.undoMove = function() {
+      if (appMode === 'online' || history.length === 0 || isCpuThinking) return;
+
+      let prevState = history.pop();
+      while (history.length > 0 && isCpuPlayer(prevState.currentPlayer)) {
+        prevState = history.pop();
+      }
+
+      board = prevState.board;
+      shieldBoard = prevState.shieldBoard;
+      currentPlayer = prevState.currentPlayer;
+      currentSpecial = prevState.currentSpecial || SPECIAL_NORMAL;
+      rotationOrder = prevState.rotationOrder || getDefaultRotationOrder(playerCount);
+      turnCount = prevState.turnCount || 0;
+      gameOver = false;
+      winningCells = [];
+      lastMoveInfo = null;
+      lastWarnedTurnKey = '';
+      document.getElementById('resultBanner').classList.add('hidden');
+
+      renderBoard();
+      updateUI();
+
+      if (isCpuPlayer(currentPlayer)) {
+        isCpuThinking = true;
+        updateUI();
+        localCpuTimeout = setTimeout(() => {
+          makeLocalCpuMove();
+        }, 450);
+      }
+    };
+
+    function triggerSpecialWarningEffect(specialType) {
+      const meta = SPECIAL_META[specialType];
+      if (!meta) return;
+
+      const container = document.getElementById('boardContainer');
+      const overlay = document.getElementById('warningOverlay');
+      const box = document.getElementById('warningOverlayBox');
+      const title = document.getElementById('warningOverlayTitle');
+      const sub = document.getElementById('warningOverlaySub');
+
+      container.classList.remove(
+        'flash-bomb',
+        'flash-laser',
+        'flash-magnet',
+        'flash-shield',
+        'flash-roulette',
+        'flash-othello',
+        'flash-reverse'
+      );
+      void container.offsetWidth;
+
+      container.classList.add(meta.flashClass);
+      box.className = meta.overlayBoxClass;
+      title.textContent = meta.overlayTitle;
+      sub.textContent = meta.overlaySub;
+
+      overlay.classList.remove('hidden');
+      clearTimeout(overlay._hideTimer);
+      overlay._hideTimer = setTimeout(() => {
+        overlay.classList.add('hidden');
+      }, 1450);
+    }
+
+    // ==========================================
+    // 盤面レンダリング＆ホバープレビュー
+    // ==========================================
+    function renderBoard(animInfo = null) {
+      const boardEl = document.getElementById('board');
+      boardEl.innerHTML = '';
+      boardEl.style.gridTemplateColumns = `repeat(${BOARD_SIZE}, minmax(0, 1fr))`;
+
+      const textSizeClass = BOARD_SIZE === 5
+        ? 'text-2xl sm:text-4xl'
+        : BOARD_SIZE === 7
+          ? 'text-xl sm:text-3xl'
+          : 'text-base sm:text-2xl';
+
+      const winSet = new Set(winningCells.map(pos => `${pos.r},${pos.c}`));
+      const flippedSet = new Set((animInfo?.flipped || []).map(pos => `${pos.r},${pos.c}`));
+      const blastSet = new Set((animInfo?.blastCoords || []).map(pos => `${pos.r},${pos.c}`));
+      const laserSet = new Set((animInfo?.laserCoords || []).map(pos => `${pos.r},${pos.c}`));
+      const magnetSet = new Set((animInfo?.magnetCoords || []).map(pos => `${pos.r},${pos.c}`));
+      const rouletteSet = new Set((animInfo?.rouletteCoords || []).map(pos => `${pos.r},${pos.c}`));
+      const othelloSet = new Set((animInfo?.othelloCoords || []).map(pos => `${pos.r},${pos.c}`));
+      const placedPos = animInfo?.placed || lastMoveInfo?.placed || null;
+      const interactive = canHumanInteractNow();
+
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          const val = board[r][c];
+          const isShielded = shieldBoard[r] && shieldBoard[r][c];
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+
+          const isWin = winSet.has(`${r},${c}`);
+          const isPlaced = animInfo?.placed && animInfo.placed.r === r && animInfo.placed.c === c;
+          const isLastPlaced = placedPos && placedPos.r === r && placedPos.c === c && val !== EMPTY;
+          const isFlipped = flippedSet.has(`${r},${c}`);
+          const isBlast = blastSet.has(`${r},${c}`);
+          const isLaser = laserSet.has(`${r},${c}`);
+          const isMagnetMoved = magnetSet.has(`${r},${c}`);
+          const isRoulette = rouletteSet.has(`${r},${c}`);
+          const isOthello = othelloSet.has(`${r},${c}`);
+          const isShieldNew = animInfo?.shielded && animInfo.shielded.r === r && animInfo.shielded.c === c;
+
+          let baseClasses = `w-full h-full rounded-lg sm:rounded-xl flex items-center justify-center font-black transition-all duration-150 relative ${textSizeClass} `;
+
+          if (val === EMPTY) {
+            baseClasses += !interactive
+              ? 'bg-white/60 cursor-default'
+              : 'bg-white hover:bg-indigo-50 cursor-pointer shadow-2xs active:scale-95';
+          } else {
+            baseClasses += 'bg-white shadow-xs cursor-default';
+          }
+
+          if (isShielded && val !== EMPTY) baseClasses += ' cell-shielded';
+          if (isWin) baseClasses += ' cell-win';
+          if (isLastPlaced && !isWin && !isShielded) baseClasses += ' cell-last-move';
+          if (isBlast) baseClasses += ' anim-bomb';
+          if (isLaser) baseClasses += ' anim-laser';
+          if (isMagnetMoved) baseClasses += ' anim-magnet';
+          if (isRoulette) baseClasses += ' anim-roulette';
+          if (isOthello) baseClasses += ' anim-othello';
+          if (isShieldNew) baseClasses += ' anim-shield';
+          if (animInfo?.reversed && isFlipped) baseClasses += ' anim-reverse';
+
+          cell.className = baseClasses;
+
+          if (val !== EMPTY) {
+            const span = document.createElement('span');
+            if (val === PLAYER_O) {
+              span.textContent = '◯';
+              span.className = 'text-rose-500 leading-none';
+            } else if (val === PLAYER_X) {
+              span.textContent = '✕';
+              span.className = 'text-sky-500 leading-none';
+            } else if (val === PLAYER_T) {
+              span.textContent = '△';
+              span.className = 'text-amber-500 leading-none';
+            } else if (val === PLAYER_S) {
+              span.textContent = '□';
+              span.className = 'text-emerald-500 leading-none';
+            }
+
+            if (isPlaced) span.classList.add('anim-place');
+            if (isFlipped || isLaser || isRoulette || isOthello) span.classList.add('anim-flip');
+
+            cell.appendChild(span);
+
+            if (isShielded) {
+              const shieldIcon = document.createElement('span');
+              shieldIcon.className = 'absolute -top-1 -right-1 text-[10px] sm:text-xs leading-none pointer-events-none drop-shadow-2xs';
+              shieldIcon.textContent = '🛡️';
+              cell.appendChild(shieldIcon);
+            }
+          }
+
+          cell.addEventListener('mouseenter', () => handleCellHover(r, c));
+          cell.addEventListener('mouseleave', () => clearPreview());
+          cell.addEventListener('click', () => handleCellClick(r, c));
+
+          boardEl.appendChild(cell);
+        }
+      }
+    }
+
+    function getCurrentPlayerColorClass() {
+      if (currentPlayer === PLAYER_O) return 'text-rose-500';
+      if (currentPlayer === PLAYER_X) return 'text-sky-500';
+      if (currentPlayer === PLAYER_T) return 'text-amber-500';
+      return 'text-emerald-500';
+    }
+
+    function handleCellHover(r, c) {
+      if (!canHumanInteractNow()) return;
+      if (board[r][c] !== EMPTY) {
+        clearPreview();
+        return;
+      }
+
+      hoverCell = { r, c };
+      const boardEl = document.getElementById('board');
+      const cells = boardEl.children;
+      clearPreview(false);
+
+      const selfIdx = r * BOARD_SIZE + c;
+      const mySymbol = PLAYER_TO_SYMBOL[currentPlayer];
+      const myColorClass = getCurrentPlayerColorClass();
+
+      if (currentSpecial === SPECIAL_BOMB) {
+        if (cells[selfIdx]) {
+          const previewSpan = document.createElement('span');
+          previewSpan.className = 'preview-ghost text-base sm:text-xl pointer-events-none';
+          previewSpan.textContent = '💣';
+          cells[selfIdx].classList.add('cell-preview-bomb');
+          cells[selfIdx].appendChild(previewSpan);
+        }
+        for (const pos of getBombTargets(r, c)) {
+          if (pos.r === r && pos.c === c) continue;
+          const idx = pos.r * BOARD_SIZE + pos.c;
+          if (cells[idx] && board[pos.r][pos.c] !== EMPTY) {
+            cells[idx].classList.add('cell-preview-bomb');
+          }
+        }
+      } else if (currentSpecial === SPECIAL_LASER) {
+        if (cells[selfIdx]) {
+          const previewSpan = document.createElement('span');
+          previewSpan.className = `preview-ghost opacity-45 pointer-events-none ${myColorClass}`;
+          previewSpan.textContent = mySymbol;
+          cells[selfIdx].classList.add('cell-preview-laser');
+          cells[selfIdx].appendChild(previewSpan);
+        }
+        for (const pos of getLaserTargets(board, shieldBoard, r, c)) {
+          const idx = pos.r * BOARD_SIZE + pos.c;
+          if (cells[idx]) {
+            cells[idx].classList.add('cell-preview-laser');
+            if (playerCount >= 3) {
+              const nextPiece = getFlippedPieceWithOrder(board[pos.r][pos.c], rotationOrder);
+              const nextBadge = document.createElement('span');
+              nextBadge.className = 'preview-next-badge absolute top-0.5 right-0.5 text-[9px] sm:text-[10px] font-black leading-none px-1 py-0.5 rounded bg-cyan-600 text-white pointer-events-none shadow-2xs';
+              nextBadge.textContent = PLAYER_TO_SYMBOL[nextPiece];
+              cells[idx].appendChild(nextBadge);
+            }
+          }
+        }
+      } else if (currentSpecial === SPECIAL_MAGNET) {
+        if (cells[selfIdx]) {
+          const previewSpan = document.createElement('span');
+          previewSpan.className = 'preview-ghost text-base sm:text-xl pointer-events-none';
+          previewSpan.textContent = '🧲';
+          cells[selfIdx].classList.add('cell-preview-magnet');
+          cells[selfIdx].appendChild(previewSpan);
+        }
+        for (const pos of getMagnetPreviewSources(board, shieldBoard, r, c)) {
+          const idx = pos.r * BOARD_SIZE + pos.c;
+          if (cells[idx]) {
+            cells[idx].classList.add('cell-preview-magnet');
+          }
+        }
+      } else if (currentSpecial === SPECIAL_SHIELD) {
+        if (cells[selfIdx]) {
+          const previewSpan = document.createElement('span');
+          previewSpan.className = 'preview-ghost text-base sm:text-xl pointer-events-none';
+          previewSpan.textContent = '🛡️';
+          cells[selfIdx].classList.add('cell-preview-shield');
+          cells[selfIdx].appendChild(previewSpan);
+        }
+      } else if (currentSpecial === SPECIAL_ROULETTE) {
+        if (cells[selfIdx]) {
+          const previewSpan = document.createElement('span');
+          previewSpan.className = 'preview-ghost text-base sm:text-xl pointer-events-none';
+          previewSpan.textContent = '🎲';
+          cells[selfIdx].classList.add('cell-preview-roulette');
+          cells[selfIdx].appendChild(previewSpan);
+        }
+      } else if (currentSpecial === SPECIAL_OTHELLO) {
+        if (cells[selfIdx]) {
+          const previewSpan = document.createElement('span');
+          previewSpan.className = `preview-ghost opacity-45 pointer-events-none ${myColorClass}`;
+          previewSpan.textContent = mySymbol;
+          cells[selfIdx].classList.add('cell-preview-othello');
+          cells[selfIdx].appendChild(previewSpan);
+        }
+        for (const pos of getOthelloTargets(board, shieldBoard, r, c, currentPlayer)) {
+          const idx = pos.r * BOARD_SIZE + pos.c;
+          if (cells[idx]) {
+            cells[idx].classList.add('cell-preview-othello');
+            const nextBadge = document.createElement('span');
+            nextBadge.className = 'preview-next-badge absolute top-0.5 right-0.5 text-[9px] sm:text-[10px] font-black leading-none px-1 py-0.5 rounded bg-indigo-600 text-white pointer-events-none shadow-2xs';
+            nextBadge.textContent = mySymbol;
+            cells[idx].appendChild(nextBadge);
+          }
+        }
+      } else {
+        const isRev = currentSpecial === SPECIAL_REVERSE;
+        if (cells[selfIdx]) {
+          const previewSpan = document.createElement('span');
+          previewSpan.className = `preview-ghost opacity-40 pointer-events-none ${myColorClass}`;
+          previewSpan.textContent = isRev ? '🔁' : mySymbol;
+          if (isRev) cells[selfIdx].classList.add('cell-preview-reverse');
+          cells[selfIdx].appendChild(previewSpan);
+        }
+        for (const pos of getFlipTargets(board, shieldBoard, r, c)) {
+          const idx = pos.r * BOARD_SIZE + pos.c;
+          if (cells[idx]) {
+            cells[idx].classList.add(isRev ? 'cell-preview-reverse' : 'cell-preview-flip');
+            if (playerCount >= 3) {
+              const nextPiece = getFlippedPieceWithOrder(board[pos.r][pos.c], rotationOrder);
+              const nextBadge = document.createElement('span');
+              nextBadge.className = `preview-next-badge absolute top-0.5 right-0.5 text-[9px] sm:text-[10px] font-black leading-none px-1 py-0.5 rounded ${isRev ? 'bg-pink-600' : 'bg-purple-600'} text-white pointer-events-none shadow-2xs`;
+              nextBadge.textContent = PLAYER_TO_SYMBOL[nextPiece];
+              cells[idx].appendChild(nextBadge);
+            }
+          }
+        }
+      }
+    }
+
+    function clearPreview(resetHover = true) {
+      if (resetHover) hoverCell = null;
+      const boardEl = document.getElementById('board');
+      if (!boardEl) return;
+      const cells = boardEl.children;
+      for (let i = 0; i < cells.length; i++) {
+        cells[i].classList.remove(
+          'cell-preview-flip',
+          'cell-preview-bomb',
+          'cell-preview-laser',
+          'cell-preview-magnet',
+          'cell-preview-shield',
+          'cell-preview-roulette',
+          'cell-preview-othello',
+          'cell-preview-reverse'
+        );
+        const ghost = cells[i].querySelector('.preview-ghost');
+        if (ghost) ghost.remove();
+        const badge = cells[i].querySelector('.preview-next-badge');
+        if (badge) badge.remove();
+      }
+    }
+
+    // ==========================================
+    // UI更新
+    // ==========================================
+    function updateUI() {
+      const counts = countPieces(board);
+      document.getElementById('scoreO').textContent = counts.countO;
+      document.getElementById('scoreX').textContent = counts.countX;
+      document.getElementById('scoreT').textContent = counts.countT;
+      document.getElementById('scoreS').textContent = counts.countS;
+
+      const enabledMap = appMode === 'online'
+        ? { ...DEFAULT_ENABLED_SPECIALS, ...(onlineRoomData?.enabledSpecials || {}) }
+        : DEFAULT_ENABLED_SPECIALS;
+      const activePool = getActiveSpecialPool(playerCount, enabledMap);
+      const perPct = Math.round(getCurrentPerSpecialRate(turnCount) * 1000) / 10;
+      const totalPct = Math.min(100, Math.round(perPct * activePool.length));
+
+      const rotBar = document.getElementById('rotationDirectionBar');
+      const twoPBar = document.getElementById('twoPlayerRateBar');
+
+      if (playerCount >= 3) {
+        rotBar.classList.remove('hidden');
+        twoPBar.classList.add('hidden');
+
+        const isDefaultOrder = JSON.stringify(rotationOrder) === JSON.stringify(getDefaultRotationOrder(playerCount));
+        const dirBadge = document.getElementById('rotationDirBadge');
+        dirBadge.textContent = isDefaultOrder ? '🔄 基本順' : '🔀 ランダム順';
+        dirBadge.className = isDefaultOrder
+          ? 'px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-xs font-black shrink-0'
+          : 'px-2.5 py-0.5 rounded-lg bg-pink-600 text-white text-xs font-black shrink-0';
+
+        document.getElementById('rotationDirText').textContent = formatRotationOrderDisplay(rotationOrder);
+
+        const probBadge = document.getElementById('specialProbBadge');
+        if (excitingModeEnabled && activePool.length > 0) {
+          probBadge.classList.remove('hidden');
+          probBadge.textContent = `🔥 特殊率: 各${perPct}% (計${totalPct}%)`;
+        } else {
+          probBadge.classList.add('hidden');
+        }
+      } else {
+        rotBar.classList.add('hidden');
+        if (excitingModeEnabled && activePool.length > 0) {
+          twoPBar.classList.remove('hidden');
+          document.getElementById('specialProbBadge2P').textContent = `特殊率: 各${perPct}% (計${totalPct}%)`;
+        } else {
+          twoPBar.classList.add('hidden');
+        }
+      }
+
+      const boardContainer = document.getElementById('boardContainer');
+      boardContainer.classList.remove(
+        'board-danger-bomb',
+        'board-danger-laser',
+        'board-danger-magnet',
+        'board-danger-shield',
+        'board-danger-roulette',
+        'board-danger-othello',
+        'board-danger-reverse'
+      );
+
+      const specialBanner = document.getElementById('specialAlertBanner');
+      if (!gameOver && currentSpecial !== SPECIAL_NORMAL && SPECIAL_META[currentSpecial]) {
+        const meta = SPECIAL_META[currentSpecial];
+        specialBanner.classList.remove('hidden');
+
+        const turnKey = `${appMode}_${onlineRoomData?.moveSeq ?? history.length}_${currentPlayer}_${currentSpecial}`;
+        if (lastWarnedTurnKey !== turnKey) {
+          lastWarnedTurnKey = turnKey;
+          triggerSpecialWarningEffect(currentSpecial);
+        }
+
+        boardContainer.classList.add(meta.borderClass);
+        specialBanner.className = meta.bannerClass;
+        document.getElementById('specialAlertIcon').textContent = meta.icon;
+        document.getElementById('specialAlertTitle').textContent = `${getPlayerRoleInfo(currentPlayer).label}：${meta.bannerTitle}`;
+        document.getElementById('specialAlertDesc').textContent = meta.bannerDesc;
+      } else {
+        specialBanner.classList.add('hidden');
+      }
+
+      // プレイヤーカードレイアウト（2人:2列 / 3人:3列 / 4人:常に1行4列）
+      const playersGrid = document.getElementById('playersGrid');
+      const p1Card = document.getElementById('p1Card');
+      const p2Card = document.getElementById('p2Card');
+      const p3Card = document.getElementById('p3Card');
+      const p4Card = document.getElementById('p4Card');
+
+      playersGrid.classList.remove('grid-cols-2', 'grid-cols-3', 'grid-cols-4');
+      if (playerCount === 4) {
+        playersGrid.classList.add('grid-cols-4');
+      } else if (playerCount === 3) {
+        playersGrid.classList.add('grid-cols-3');
+      } else {
+        playersGrid.classList.add('grid-cols-2');
+      }
+
+      document.getElementById('p1Badge').textContent = getPlayerRoleInfo(PLAYER_O).badge;
+      document.getElementById('p2Badge').textContent = getPlayerRoleInfo(PLAYER_X).badge;
+      document.getElementById('p3Badge').textContent = getPlayerRoleInfo(PLAYER_T).badge;
+      document.getElementById('p4Badge').textContent = getPlayerRoleInfo(PLAYER_S).badge;
+
+      const previewDot = document.getElementById('previewDot');
+      if (!gameOver && appMode === 'online' && !canHumanInteractNow()) {
+        previewDot.className = 'inline-block w-3 h-3 rounded bg-slate-200 border-2 border-slate-400 shrink-0';
+        document.getElementById('previewHintText').textContent = `⏳ ${getPlayerRoleInfo(currentPlayer).label} の手番を待っています...`;
+      } else if (!gameOver && currentSpecial !== SPECIAL_NORMAL && SPECIAL_META[currentSpecial]) {
+        const meta = SPECIAL_META[currentSpecial];
+        previewDot.className = meta.dotClass;
+        document.getElementById('previewHintText').textContent = meta.hintText;
+      } else {
+        previewDot.className = 'inline-block w-3 h-3 rounded bg-purple-100 border-2 border-purple-500 shrink-0';
+        document.getElementById('previewHintText').textContent = playerCount >= 3
+          ? `カーソルを合わせると上下左右の変化後マーク（${formatRotationOrderDisplay(rotationOrder)}）が光ります`
+          : '空きマスにカーソルを合わせると反転対象が光ります';
+      }
+
+      const p1Status = document.getElementById('p1Status');
+      const p2Status = document.getElementById('p2Status');
+      const p3Status = document.getElementById('p3Status');
+      const p4Status = document.getElementById('p4Status');
+
+      const resetCard = (card, statusEl, isHidden = false) => {
+        card.className = 'rounded-2xl p-1.5 sm:p-2 bg-white/70 border-2 border-transparent shadow-sm transition-all flex items-center justify-between cursor-pointer min-w-0';
+        if (isHidden) {
+          card.classList.add('hidden');
+          card.style.display = 'none';
+        } else {
+          card.classList.remove('hidden');
+          card.style.display = '';
+        }
+        statusEl.textContent = gameOver ? '終了' : '待機中';
+        statusEl.className = 'text-[10px] sm:text-[11px] font-bold text-slate-400 truncate mt-0.5';
+      };
+
+      resetCard(p1Card, p1Status, false);
+      resetCard(p2Card, p2Status, false);
+      resetCard(p3Card, p3Status, playerCount < 3);
+      resetCard(p4Card, p4Status, playerCount < 4);
+
+      if (!gameOver) {
+        const specialLabel = currentSpecial !== SPECIAL_NORMAL && SPECIAL_META[currentSpecial]
+          ? SPECIAL_META[currentSpecial].cardText
+          : '手番です';
+
+        if (currentPlayer === PLAYER_O) {
+          p1Card.className = 'rounded-2xl p-1.5 sm:p-2 bg-white border-2 border-rose-500 shadow-md transition-all flex items-center justify-between cursor-pointer min-w-0';
+          p1Status.textContent = isCpuPlayer(PLAYER_O) ? '🤖 思考中...' : specialLabel;
+          p1Status.className = 'text-[10px] sm:text-[11px] font-extrabold text-rose-600 truncate mt-0.5';
+        } else if (currentPlayer === PLAYER_X) {
+          p2Card.className = 'rounded-2xl p-1.5 sm:p-2 bg-white border-2 border-sky-500 shadow-md transition-all flex items-center justify-between cursor-pointer min-w-0';
+          p2Status.textContent = (isCpuThinking || isCpuPlayer(PLAYER_X)) ? '🤖 思考中...' : specialLabel;
+          p2Status.className = 'text-[10px] sm:text-[11px] font-extrabold text-sky-600 truncate mt-0.5';
+        } else if (currentPlayer === PLAYER_T && playerCount >= 3) {
+          p3Card.className = 'rounded-2xl p-1.5 sm:p-2 bg-white border-2 border-amber-500 shadow-md transition-all flex items-center justify-between cursor-pointer min-w-0';
+          p3Status.textContent = (isCpuThinking || isCpuPlayer(PLAYER_T)) ? '🤖 思考中...' : specialLabel;
+          p3Status.className = 'text-[10px] sm:text-[11px] font-extrabold text-amber-600 truncate mt-0.5';
+        } else if (currentPlayer === PLAYER_S && playerCount >= 4) {
+          p4Card.className = 'rounded-2xl p-1.5 sm:p-2 bg-white border-2 border-emerald-500 shadow-md transition-all flex items-center justify-between cursor-pointer min-w-0';
+          p4Status.textContent = (isCpuThinking || isCpuPlayer(PLAYER_S)) ? '🤖 思考中...' : specialLabel;
+          p4Status.className = 'text-[10px] sm:text-[11px] font-extrabold text-emerald-600 truncate mt-0.5';
+        }
+      }
+
+      document.getElementById('undoBtn').disabled = history.length === 0 || isCpuThinking;
+    }
+
+    function showResultBanner(outcome) {
+      const banner = document.getElementById('resultBanner');
+      const title = document.getElementById('resultTitle');
+      const sub = document.getElementById('resultSub');
+
+      if (outcome.winner === 'DRAW') {
+        title.textContent = '引き分け！';
+      } else if (outcome.winner === 'MULTI_OTHER') {
+        title.textContent = '他プレイヤーの同時勝利！';
+      } else {
+        title.textContent = `${getPlayerRoleInfo(outcome.winner).label} の勝利！`;
+      }
+      sub.textContent = outcome.reason;
+      banner.classList.remove('hidden');
+    }
+
+    // ==========================================
+    // 勝敗判定・ライン探索・CPU思考AIロジック
+    // ==========================================
+    function getTargetLineLength() {
+      if (winRule === 'majority') return null;
+      return parseInt(winRule, 10);
+    }
+
+    function countPieces(targetBoard) {
+      let countO = 0, countX = 0, countT = 0, countS = 0, empty = 0;
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          const val = targetBoard[r][c];
+          if (val === PLAYER_O) countO++;
+          else if (val === PLAYER_X) countX++;
+          else if (val === PLAYER_T) countT++;
+          else if (val === PLAYER_S) countS++;
+          else empty++;
+        }
+      }
+      return { countO, countX, countT, countS, empty };
+    }
+
+    function findAllLines(targetBoard, targetLen) {
+      const lines = [];
+      const directions = [
+        { dr: 0, dc: 1 },
+        { dr: 1, dc: 0 },
+        { dr: 1, dc: 1 },
+        { dr: 1, dc: -1 }
+      ];
+
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          const player = targetBoard[r][c];
+          if (player === EMPTY) continue;
+
+          for (const { dr, dc } of directions) {
+            const prevR = r - dr;
+            const prevC = c - dc;
+            if (isValidCoord(prevR, prevC) && targetBoard[prevR][prevC] === player) {
+              continue;
+            }
+
+            const cells = [];
+            let nr = r;
+            let nc = c;
+            while (isValidCoord(nr, nc) && targetBoard[nr][nc] === player) {
+              cells.push({ r: nr, c: nc });
+              nr += dr;
+              nc += dc;
+            }
+
+            if (cells.length >= targetLen) {
+              lines.push({ player, cells });
+            }
+          }
+        }
+      }
+      return lines;
+    }
+
+    function evaluateBoardState(targetBoard, mover) {
+      const targetLen = getTargetLineLength();
+      const counts = countPieces(targetBoard);
+
+      if (targetLen !== null) {
+        const lines = findAllLines(targetBoard, targetLen);
+        if (lines.length > 0) {
+          const moverLines = lines.filter(l => l.player === mover);
+          const otherPlayersWithLines = [...new Set(lines.filter(l => l.player !== mover).map(l => l.player))];
+
+          if (moverLines.length > 0) {
+            const winCoords = moverLines.flatMap(l => l.cells);
+            return {
+              isFinished: true,
+              winner: mover,
+              reason: `${targetLen}つ並びを達成しました！`,
+              winningCells: winCoords
+            };
+          } else if (otherPlayersWithLines.length === 1) {
+            const otherWinner = otherPlayersWithLines[0];
+            const winCoords = lines.filter(l => l.player === otherWinner).flatMap(l => l.cells);
+            return {
+              isFinished: true,
+              winner: otherWinner,
+              reason: `反転効果によって ${getPlayerRoleInfo(otherWinner).label} の${targetLen}つ並びが完成しました！`,
+              winningCells: winCoords
+            };
+          } else {
+            const winCoords = lines.flatMap(l => l.cells);
+            return {
+              isFinished: true,
+              winner: 'MULTI_OTHER',
+              reason: `反転効果によって複数の他プレイヤーが同時に${targetLen}つ並びを達成！`,
+              winningCells: winCoords
+            };
+          }
+        }
+      }
+
+      if (counts.empty === 0) {
+        const activePlayers = getActivePlayerIds();
+        const scoreMap = {
+          [PLAYER_O]: counts.countO,
+          [PLAYER_X]: counts.countX,
+          [PLAYER_T]: counts.countT,
+          [PLAYER_S]: counts.countS
+        };
+        const maxScore = Math.max(...activePlayers.map(p => scoreMap[p]));
+        const topPlayers = activePlayers.filter(p => scoreMap[p] === maxScore);
+        const scoreSummary = activePlayers.map(p => `${PLAYER_TO_SYMBOL[p]}:${scoreMap[p]}`).join(' / ');
+
+        if (topPlayers.length === 1) {
+          return {
+            isFinished: true,
+            winner: topPlayers[0],
+            reason: `全マス終了！陣地数（${scoreSummary}）で勝利！`,
+            winningCells: []
+          };
+        } else {
+          return {
+            isFinished: true,
+            winner: 'DRAW',
+            reason: `全マス終了！トップ同数（${scoreSummary}）で引き分け！`,
+            winningCells: []
+          };
+        }
+      }
+
+      return { isFinished: false };
+    }
+
+    function makeLocalCpuMove() {
+      if (gameOver || !isCpuPlayer(currentPlayer)) {
+        isCpuThinking = false;
+        return;
+      }
+      const best = computeBestCpuMove(board, shieldBoard, currentPlayer, currentSpecial, rotationOrder);
+      isCpuThinking = false;
+      if (best) {
+        executeLocalMove(best.r, best.c);
+      }
+    }
+
+    function computeBestCpuMove(srcBoard, srcShields, cpuPlayer, specialType, order) {
+      const empties = [];
+      for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+          if (srcBoard[r][c] === EMPTY) empties.push({ r, c });
+        }
+      }
+      if (empties.length === 0) return null;
+
+      let bestScore = -Infinity;
+      let bestCandidates = [];
+      const targetLen = getTargetLineLength() || 4;
+      const center = (BOARD_SIZE - 1) / 2;
+
+      for (const { r, c } of empties) {
+        const simBoard = srcBoard.map(row => [...row]);
+        const simShields = srcShields.map(row => [...row]);
+        applyMoveToBoard(simBoard, simShields, r, c, cpuPlayer, specialType, order);
+
+        const outcome = evaluateBoardState(simBoard, cpuPlayer);
+        let score = 0;
+
+        if (outcome.isFinished) {
+          if (outcome.winner === cpuPlayer) {
+            score += 100000;
+          } else if (outcome.winner === 'DRAW') {
+            score += 500;
+          } else {
+            score -= 100000;
+          }
+        } else {
+          const myReach = findAllLines(simBoard, Math.max(2, targetLen - 1)).filter(l => l.player === cpuPlayer).length;
+          const oppReach = findAllLines(simBoard, Math.max(2, targetLen - 1)).filter(l => l.player !== cpuPlayer).length;
+          const counts = countPieces(simBoard);
+          const myCount = cpuPlayer === PLAYER_O ? counts.countO
+            : cpuPlayer === PLAYER_X ? counts.countX
+            : cpuPlayer === PLAYER_T ? counts.countT
+            : counts.countS;
+          const distCenter = Math.abs(r - center) + Math.abs(c - center);
+
+          score += myReach * 140;
+          score -= oppReach * 165;
+          score += myCount * 12;
+          score -= distCenter * 3;
+          if (specialType === SPECIAL_SHIELD) {
+            score += myReach * 80;
+          }
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestCandidates = [{ r, c }];
+        } else if (score === bestScore) {
+          bestCandidates.push({ r, c });
+        }
+      }
+
+      return bestCandidates[Math.floor(Math.random() * bestCandidates.length)];
+    }
+
+    // ==========================================
+    // 起動時初期化
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const onlineNameInput = document.getElementById('onlineUserNameInput');
+      if (onlineNameInput) onlineNameInput.value = primaryUserName;
+      buildDefaultLocalSeats();
+      updateSelectorButtons();
+      initBoard();
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
