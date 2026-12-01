@@ -1120,44 +1120,45 @@
     // ==========================================
     // Firebase 初期化＆認証（RULE 3準拠）
     // ==========================================
-    async function initFirebase() {
-      try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          firebaseReady = false;
-          updateOnlineAvailabilityUI();
-          return;
-        }
-        const config = typeof __firebase_config === 'string'
-          ? JSON.parse(__firebase_config)
-          : __firebase_config;
 
-        fbApp = initializeApp(config);
-        fbAuth = getAuth(fbApp);
-        fbDb = getFirestore(fbApp);
+　　　async function initFirebase() {
+       try {
+       const firebaseConfig = {
+      apiKey: "AIzaSyDVIN-Urz4ubsN0w21mnp-z3u5JOIqa-k8",
+      authDomain: "reverse-marubatsu.firebaseapp.com",
+      projectId: "reverse-marubatsu",
+      storageBucket: "reverse-marubatsu.firebasestorage.app",
+      messagingSenderId: "168238199133",
+      appId: "1:168238199133:web:6d2a599e95effd4cc538b4",
+      measurementId: "G-3MB400S62N"
+    };
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(fbAuth, __initial_auth_token);
-        } else {
-          await signInAnonymously(fbAuth);
-        }
+    fbApp = initializeApp(firebaseConfig);
+    fbAuth = getAuth(fbApp);
+    fbDb = getFirestore(fbApp);
 
-        currentUser = fbAuth.currentUser;
-        onAuthStateChanged(fbAuth, (user) => {
-          currentUser = user;
-          firebaseReady = !!user;
-          updateOnlineAvailabilityUI();
-          checkUrlInviteParam();
-        });
+    onAuthStateChanged(fbAuth, (user) => {
+      currentUser = user;
+      firebaseReady = !!user;
+      updateOnlineAvailabilityUI();
+      checkUrlInviteParam();
+    });
 
-        firebaseReady = !!currentUser;
-        updateOnlineAvailabilityUI();
-        checkUrlInviteParam();
-      } catch (err) {
-        console.warn('Firebase init fallback:', err);
-        firebaseReady = false;
-        updateOnlineAvailabilityUI();
-      }
-    }
+    const credential = await signInAnonymously(fbAuth);
+    currentUser = credential.user;
+    firebaseReady = true;
+
+    updateOnlineAvailabilityUI();
+    checkUrlInviteParam();
+
+    console.log('Firebase connected successfully:', currentUser.uid);
+
+  } catch (err) {
+    console.error('Firebase initialization failed:', err);
+    firebaseReady = false;
+    updateOnlineAvailabilityUI();
+  }
+}
 
     function checkUrlInviteParam() {
       if (window._checkedInviteParam) return;
