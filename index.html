@@ -77,6 +77,12 @@
       100% { background-color: #ffffff; transform: scale(1); }
     }
 
+    @keyframes knightLeap {
+      0% { background-color: #14b8a6; transform: scale(1.24) translateY(-4px); box-shadow: 0 0 22px #2dd4bf; }
+      60% { background-color: #ccfbf1; transform: scale(1.04) translateY(0); }
+      100% { background-color: #ffffff; transform: scale(1); }
+    }
+
     @keyframes boardFlashBomb {
       0% { background-color: rgba(239, 68, 68, 0.55); box-shadow: 0 0 40px rgba(239, 68, 68, 0.85); }
       100% { background-color: rgba(255, 255, 255, 0.9); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
@@ -103,6 +109,10 @@
     }
     @keyframes boardFlashOthello {
       0% { background-color: rgba(99, 102, 241, 0.55); box-shadow: 0 0 40px rgba(99, 102, 241, 0.85); }
+      100% { background-color: rgba(255, 255, 255, 0.9); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+    }
+    @keyframes boardFlashKnight {
+      0% { background-color: rgba(20, 184, 166, 0.55); box-shadow: 0 0 40px rgba(20, 184, 166, 0.85); }
       100% { background-color: rgba(255, 255, 255, 0.9); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
     }
 
@@ -141,6 +151,10 @@
       0%, 100% { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25); }
       50% { border-color: #4f46e5; box-shadow: 0 0 20px 4px rgba(99, 102, 241, 0.45); }
     }
+    @keyframes borderPulseKnight {
+      0%, 100% { border-color: #14b8a6; box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.25); }
+      50% { border-color: #0d9488; box-shadow: 0 0 20px 4px rgba(20, 184, 166, 0.45); }
+    }
 
     .anim-place { animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
     .anim-flip { animation: flipSpin 0.38s ease-in-out forwards; }
@@ -151,6 +165,7 @@
     .anim-roulette { animation: rouletteFlash 0.5s ease-out forwards; z-index: 12; }
     .anim-reverse { animation: reverseWave 0.5s ease-out forwards; z-index: 12; }
     .anim-othello { animation: othelloWave 0.5s ease-out forwards; z-index: 12; }
+    .anim-knight { animation: knightLeap 0.5s ease-out forwards; z-index: 12; }
 
     .flash-bomb { animation: boardFlashBomb 0.65s ease-out; }
     .flash-laser { animation: boardFlashLaser 0.65s ease-out; }
@@ -159,6 +174,7 @@
     .flash-roulette { animation: boardFlashRoulette 0.65s ease-out; }
     .flash-reverse { animation: boardFlashReverse 0.65s ease-out; }
     .flash-othello { animation: boardFlashOthello 0.65s ease-out; }
+    .flash-knight { animation: boardFlashKnight 0.65s ease-out; }
 
     .warning-cutin-anim { animation: warningCutIn 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
@@ -169,6 +185,7 @@
     .board-danger-roulette { border-width: 3px !important; animation: borderPulseRoulette 1.3s infinite ease-in-out; }
     .board-danger-reverse { border-width: 3px !important; animation: borderPulseReverse 1.3s infinite ease-in-out; }
     .board-danger-othello { border-width: 3px !important; animation: borderPulseOthello 1.3s infinite ease-in-out; }
+    .board-danger-knight { border-width: 3px !important; animation: borderPulseKnight 1.3s infinite ease-in-out; }
 
     .cell-shielded {
       background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
@@ -183,7 +200,18 @@
     }
 
     .cell-last-move {
-      box-shadow: inset 0 0 0 2px #6366f1;
+      box-shadow: inset 0 0 0 2.5px #4f46e5 !important;
+      background-color: #eef2ff !important;
+    }
+
+    .cell-last-changed {
+      background-color: #fef3c7 !important;
+      box-shadow: inset 0 0 0 2px #f59e0b !important;
+    }
+
+    .cell-last-blasted {
+      background-color: #fee2e2 !important;
+      box-shadow: inset 0 0 0 2px #f87171 !important;
     }
 
     .cell-preview-flip {
@@ -217,6 +245,10 @@
     .cell-preview-othello {
       background-color: #e0e7ff !important;
       box-shadow: inset 0 0 0 2.5px #6366f1 !important;
+    }
+    .cell-preview-knight {
+      background-color: #ccfbf1 !important;
+      box-shadow: inset 0 0 0 2.5px #14b8a6 !important;
     }
 
     .board-wrapper {
@@ -297,6 +329,13 @@
             3人
           </button>
         </div>
+
+        <select id="cpuSpeedSelect" onchange="changeCpuSpeed()" title="CPUの思考・指す速さ"
+          class="bg-slate-100 hover:bg-slate-200/70 text-slate-700 text-xs font-bold rounded-xl px-2.5 py-2 outline-none cursor-pointer transition-colors">
+          <option value="450" selected>⚡ CPU速度: 普通</option>
+          <option value="1100">🚶 CPU速度: ゆっくり</option>
+          <option value="2000">🐢 CPU速度: じっくり</option>
+        </select>
 
         <button id="shuffleOrderBtn" onclick="shuffleLocalTurnOrder()"
           class="px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-100 text-purple-700 border border-purple-200 hover:bg-purple-200 transition-all shadow-2xs active:scale-95">
@@ -656,17 +695,42 @@
       </div>
 
       <!-- 勝敗メッセージバナー -->
-      <div id="resultBanner" class="hidden w-full rounded-2xl p-3.5 bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 text-slate-900 shadow-lg flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="text-2xl shrink-0">🎉</span>
-          <div class="min-w-0">
-            <div id="resultTitle" class="font-black text-base sm:text-lg leading-tight truncate">プレイヤー1 (◯) の勝利！</div>
-            <div id="resultSub" class="text-xs font-bold text-slate-800/85 truncate">4つ並びを達成しました！</div>
+      <div id="resultBanner" class="hidden w-full rounded-2xl p-3.5 bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 text-slate-900 shadow-lg flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-2xl shrink-0">🎉</span>
+            <div class="min-w-0">
+              <div id="resultTitle" class="font-black text-base sm:text-lg leading-tight truncate">プレイヤー1 (◯) の勝利！</div>
+              <div id="resultSub" class="text-xs font-bold text-slate-800/85 truncate">4つ並びを達成しました！</div>
+            </div>
+          </div>
+          <button id="rematchBtn" onclick="handleRematchClick()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 shadow transition-transform active:scale-95 shrink-0">
+            🔄 もう一回！
+          </button>
+        </div>
+
+        <!-- 対局終了後の1手ずつ振り返りコントロール -->
+        <div id="reviewControlsBar" class="hidden pt-2 border-t border-slate-900/15 flex items-center justify-between gap-2">
+          <span id="reviewStepLabel" class="text-xs font-black text-slate-900">📜 振り返り: 最終盤面 (0/0手目)</span>
+          <div class="flex items-center gap-1.5">
+            <button id="reviewStartBtn" onclick="jumpReviewStep(0)"
+              class="px-2 py-1 rounded-lg bg-white/85 hover:bg-white text-slate-900 text-xs font-black disabled:opacity-40 transition-all">
+              ⏮ 最初
+            </button>
+            <button id="reviewPrevBtn" onclick="stepReview(-1)"
+              class="px-2.5 py-1 rounded-lg bg-white/85 hover:bg-white text-slate-900 text-xs font-black disabled:opacity-40 transition-all">
+              ◀ 1手戻る
+            </button>
+            <button id="reviewNextBtn" onclick="stepReview(1)"
+              class="px-2.5 py-1 rounded-lg bg-white/85 hover:bg-white text-slate-900 text-xs font-black disabled:opacity-40 transition-all">
+              1手進む ▶
+            </button>
+            <button id="reviewEndBtn" onclick="jumpReviewStep(-1)"
+              class="px-2 py-1 rounded-lg bg-white/85 hover:bg-white text-slate-900 text-xs font-black disabled:opacity-40 transition-all">
+              最新 ⏭
+            </button>
           </div>
         </div>
-        <button id="rematchBtn" onclick="handleRematchClick()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 shadow transition-transform active:scale-95 shrink-0">
-          🔄 もう一回！
-        </button>
       </div>
 
       <!-- 盤面コンテナ（フラッシュ演出＆WARNINGカットイン付き） -->
@@ -727,13 +791,14 @@
         </li>
         <li class="flex items-start gap-2">
           <span class="text-indigo-500 font-bold">2.</span>
-          <span><b>🔥 エキサイティングモード</b>ON時は初期配置コマが<b>2倍</b>になり、さらに<b>全7種の特殊カード</b>（最初は各3%、ターン経過で最大各10%まで上昇）が強制出現します：<br>
+          <span><b>🔥 エキサイティングモード</b>ON時は初期配置コマが<b>2倍</b>になり、さらに<b>全8種の特殊カード</b>（最初は各3%、ターン経過で最大各10%まで上昇）が強制出現します：<br>
           ・<b>💣 爆弾</b>：置いたマス＋周囲8マスをすべて消去（シールドも破壊）<br>
           ・<b>⚡ レーザー</b>：縦・横1列の既存コマを丸ごと1段階進める<br>
           ・<b>🧲 マグネット</b>：周囲8方向のコマを置いたマスに向かって詰める<br>
           ・<b>🛡️ シールド</b>：置いたマスをあらゆる反転・移動から守る（爆弾のみ有効）<br>
           ・<b>🎲 ルーレット</b>：周囲8マス以外のランダムな最大4マスを強制反転<br>
-          ・<b>🎴 オセロ</b>：周囲8方向それぞれで一番近い自分のマークとの間にあるコマを一気に自分のマークへ変える（空きマス・シールドで遮断）<br>
+          ・<b>🎴 オセロ</b>：置いたマス自体は空きマスのまま残り、周囲8方向で一番近い自分のマークとの間にあるコマを自分のマークへ変える（空きマス・シールドで遮断）<br>
+          ・<b>♞ ナイト</b>：置いた場所から上下左右2マス先の両隣（桂馬跳び8マス）にある既存コマを強制的に自分のマークに変える（空きマス・シールド無効）<br>
           ・<b>🔁 リバース</b>（<b>3人・4人戦限定</b>）：上下左右4マスを反転させたあと、<b>反転ローテーション順をランダムシャッフル</b>！</span>
         </li>
         <li class="flex items-start gap-2">
@@ -769,6 +834,7 @@
     const SPECIAL_SHIELD = 'shield';
     const SPECIAL_ROULETTE = 'roulette';
     const SPECIAL_OTHELLO = 'othello';
+    const SPECIAL_KNIGHT = 'knight';
     const SPECIAL_REVERSE = 'reverse';
 
     const ALL_SPECIAL_LIST = [
@@ -778,6 +844,7 @@
       { key: SPECIAL_SHIELD, icon: '🛡️', name: 'シールド' },
       { key: SPECIAL_ROULETTE, icon: '🎲', name: 'ルーレット' },
       { key: SPECIAL_OTHELLO, icon: '🎴', name: 'オセロ' },
+      { key: SPECIAL_KNIGHT, icon: '♞', name: 'ナイト' },
       { key: SPECIAL_REVERSE, icon: '🔁', name: 'リバース(3-4人)' }
     ];
 
@@ -788,6 +855,7 @@
       [SPECIAL_SHIELD]: true,
       [SPECIAL_ROULETTE]: true,
       [SPECIAL_OTHELLO]: true,
+      [SPECIAL_KNIGHT]: true,
       [SPECIAL_REVERSE]: true
     };
 
@@ -807,12 +875,15 @@
     let winRule = '4';
     let randomInitEnabled = true;
     let excitingModeEnabled = true;
+    let cpuDelayMs = 450;
     let rotationOrder = ['O', 'X'];
     let turnCount = 0;
     let gameOver = false;
     let winningCells = [];
     let lastMoveInfo = null;
     let history = [];
+    let reviewSnapshots = [];
+    let reviewIndex = -1;
     let isCpuThinking = false;
     let localCpuTimeout = null;
     let hoverCell = null;
@@ -1235,9 +1306,9 @@
         subscribeToOnlineRoom(code);
         showToast(`ルーム ${code} を作成しました！`);
       } catch (err) {
-        console.error('ルーム作成エラー:', err);
-        showToast('エラー: ' + err.code + ' / ' + err.message);
-　　　　} finally {
+        console.error(err);
+        showToast('ルーム作成に失敗しました');
+      } finally {
         btn.disabled = false;
         btn.textContent = '＋ 新しいルームを作る';
       }
@@ -1813,6 +1884,8 @@
       winningCells = [];
       lastMoveInfo = null;
       history = [];
+      reviewSnapshots = [];
+      reviewIndex = -1;
       isCpuThinking = false;
       hoverCell = null;
       lastWarnedTurnKey = '';
@@ -1823,7 +1896,16 @@
 
       currentSpecial = drawSpecialPiece(excitingModeEnabled, 0, playerCount, DEFAULT_ENABLED_SPECIALS);
 
+      reviewSnapshots.push({
+        board: board.map(row => [...row]),
+        shieldBoard: shieldBoard.map(row => [...row]),
+        moveInfo: null,
+        winningCells: [],
+        desc: '初期盤面'
+      });
+
       document.getElementById('resultBanner').classList.add('hidden');
+      document.getElementById('reviewControlsBar').classList.add('hidden');
       renderBoard();
       updateUI();
 
@@ -1832,7 +1914,7 @@
         updateUI();
         localCpuTimeout = setTimeout(() => {
           makeLocalCpuMove();
-        }, 500);
+        }, cpuDelayMs);
       }
     }
 
@@ -1844,8 +1926,8 @@
 
     function getActiveSpecialPool(pCount = playerCount, enabledMap = DEFAULT_ENABLED_SPECIALS) {
       const basePool = pCount >= 3
-        ? [SPECIAL_BOMB, SPECIAL_LASER, SPECIAL_MAGNET, SPECIAL_SHIELD, SPECIAL_ROULETTE, SPECIAL_OTHELLO, SPECIAL_REVERSE]
-        : [SPECIAL_BOMB, SPECIAL_LASER, SPECIAL_MAGNET, SPECIAL_SHIELD, SPECIAL_ROULETTE, SPECIAL_OTHELLO];
+        ? [SPECIAL_BOMB, SPECIAL_LASER, SPECIAL_MAGNET, SPECIAL_SHIELD, SPECIAL_ROULETTE, SPECIAL_OTHELLO, SPECIAL_KNIGHT, SPECIAL_REVERSE]
+        : [SPECIAL_BOMB, SPECIAL_LASER, SPECIAL_MAGNET, SPECIAL_SHIELD, SPECIAL_ROULETTE, SPECIAL_OTHELLO, SPECIAL_KNIGHT];
       return basePool.filter(k => enabledMap[k] !== false);
     }
 
@@ -2061,6 +2143,12 @@
       initBoard();
     };
 
+    window.changeCpuSpeed = function() {
+      const sel = document.getElementById('cpuSpeedSelect');
+      cpuDelayMs = parseInt(sel.value, 10) || 450;
+      showToast(`CPUの速さを「${sel.options[sel.selectedIndex].text.replace('CPU速度: ', '')}」に変更しました`);
+    };
+
     window.toggleHelpModal = function(show) {
       const modal = document.getElementById('helpModal');
       if (show) {
@@ -2150,15 +2238,29 @@
         icon: '🎴',
         cardText: '🎴 オセロ！',
         bannerTitle: '🎴 オセロドロー！',
-        bannerDesc: '周囲8方向で一番近い自分のマークとの間にあるコマを一気に自分のマークに変えます！',
+        bannerDesc: '置いたマスは空きマスのまま残り、周囲8方向で挟んだコマだけを自分のマークに変えます！',
         bannerClass: 'w-full rounded-2xl px-3.5 py-2.5 shadow-md border-2 bg-indigo-50 border-indigo-500 text-indigo-950 flex items-center justify-between transition-all',
         borderClass: 'board-danger-othello',
         flashClass: 'flash-othello',
         overlayBoxClass: 'px-5 py-3 rounded-2xl border-2 border-indigo-400 bg-indigo-950/90 text-indigo-100 shadow-2xl text-center backdrop-blur-md warning-cutin-anim',
         overlayTitle: '🎴 WARNING: OTHELLO!',
-        overlaySub: '8方向の挟んだコマを全塗り替え！',
+        overlaySub: '8方向の挟んだコマを塗り替え（配置なし）！',
         dotClass: 'inline-block w-3 h-3 rounded bg-indigo-100 border-2 border-indigo-500 shrink-0',
-        hintText: '🎴 藍枠のコマがすべて自分のマークにひっくり返ります！'
+        hintText: '🎴 藍枠のコマが自分のマークに変わります（打ったマス自体は空きマスのまま残ります）！'
+      },
+      [SPECIAL_KNIGHT]: {
+        icon: '♞',
+        cardText: '♞ ナイト！',
+        bannerTitle: '♞ ナイトドロー！',
+        bannerDesc: '置いた場所から上下左右に2マス進んだ両隣（桂馬跳び8マス）の既存コマを自分のマークに変えます！',
+        bannerClass: 'w-full rounded-2xl px-3.5 py-2.5 shadow-md border-2 bg-teal-50 border-teal-500 text-teal-950 flex items-center justify-between transition-all',
+        borderClass: 'board-danger-knight',
+        flashClass: 'flash-knight',
+        overlayBoxClass: 'px-5 py-3 rounded-2xl border-2 border-teal-400 bg-teal-950/90 text-teal-100 shadow-2xl text-center backdrop-blur-md warning-cutin-anim',
+        overlayTitle: '♞ WARNING: KNIGHT!',
+        overlaySub: '桂馬跳び8マスの既存コマを強制変換！',
+        dotClass: 'inline-block w-3 h-3 rounded bg-teal-100 border-2 border-teal-500 shrink-0',
+        hintText: '♞ 緑青枠の桂馬跳び位置にある既存コマが自分のマークに変わります！'
       },
       [SPECIAL_REVERSE]: {
         icon: '🔁',
@@ -2195,6 +2297,17 @@
       { dr: -1, dc: 1 },
       { dr: 1, dc: -1 },
       { dr: 1, dc: 1 }
+    ];
+
+    const KNIGHT_OFFSETS = [
+      { dr: -2, dc: -1 },
+      { dr: -2, dc: 1 },
+      { dr: 2, dc: -1 },
+      { dr: 2, dc: 1 },
+      { dr: -1, dc: -2 },
+      { dr: 1, dc: -2 },
+      { dr: -1, dc: 2 },
+      { dr: 1, dc: 2 }
     ];
 
     function isValidCoord(r, c) {
@@ -2265,6 +2378,22 @@
           line.push({ r: nr, c: nc });
           nr += dr;
           nc += dc;
+        }
+      }
+      return targets;
+    }
+
+    /**
+     * ナイト（桂馬跳び8マス）対象取得：
+     * 置いた場所から上下左右2マス進んだ両隣の8マスのうち、既存コマかつシールドでないマスを返す
+     */
+    function getKnightTargets(targetBoard, targetShields, r, c) {
+      const targets = [];
+      for (const { dr, dc } of KNIGHT_OFFSETS) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (isValidCoord(nr, nc) && targetBoard[nr][nc] !== EMPTY && !targetShields[nr][nc]) {
+          targets.push({ r: nr, c: nc });
         }
       }
       return targets;
@@ -2384,12 +2513,21 @@
       }
 
       if (specialType === SPECIAL_OTHELLO) {
-        targetBoard[r][c] = player;
+        // 弱体化パッチ：置いたマス自体は空きマスのまま配置しない
         const othelloCoords = getOthelloTargets(targetBoard, targetShields, r, c, player);
         for (const pos of othelloCoords) {
           targetBoard[pos.r][pos.c] = player;
         }
         return { placed: { r, c }, othelloCoords, newRotationOrder: order };
+      }
+
+      if (specialType === SPECIAL_KNIGHT) {
+        targetBoard[r][c] = player;
+        const knightCoords = getKnightTargets(targetBoard, targetShields, r, c);
+        for (const pos of knightCoords) {
+          targetBoard[pos.r][pos.c] = player;
+        }
+        return { placed: { r, c }, knightCoords, newRotationOrder: order };
       }
 
       if (specialType === SPECIAL_REVERSE) {
@@ -2438,19 +2576,33 @@
       turnCount++;
       lastMoveInfo = moveResult;
       hoverCell = null;
+
+      const moverLabel = getPlayerRoleInfo(currentPlayer).label;
+      const outcome = evaluateBoardState(board, currentPlayer);
+      const stepWins = outcome.isFinished ? (outcome.winningCells || []) : [];
+
+      reviewSnapshots.push({
+        board: board.map(row => [...row]),
+        shieldBoard: shieldBoard.map(row => [...row]),
+        moveInfo: moveResult,
+        winningCells: stepWins,
+        desc: `${turnCount}手目: ${moverLabel}`
+      });
+
       renderBoard(moveResult);
 
       if (moveResult.reversed) {
         showToast(`🔁 反転順シャッフル！ ${formatRotationOrderDisplay(rotationOrder)}`);
       }
 
-      const outcome = evaluateBoardState(board, currentPlayer);
       if (outcome.isFinished) {
         gameOver = true;
         currentSpecial = SPECIAL_NORMAL;
-        winningCells = outcome.winningCells || [];
+        winningCells = stepWins;
+        reviewIndex = reviewSnapshots.length - 1;
         renderBoard();
         showResultBanner(outcome);
+        updateReviewControlsUI();
         updateUI();
         return;
       }
@@ -2464,7 +2616,7 @@
         updateUI();
         localCpuTimeout = setTimeout(() => {
           makeLocalCpuMove();
-        }, 450);
+        }, cpuDelayMs);
       }
     }
 
@@ -2472,8 +2624,10 @@
       if (appMode === 'online' || history.length === 0 || isCpuThinking) return;
 
       let prevState = history.pop();
+      reviewSnapshots.pop();
       while (history.length > 0 && isCpuPlayer(prevState.currentPlayer)) {
         prevState = history.pop();
+        reviewSnapshots.pop();
       }
 
       board = prevState.board;
@@ -2484,9 +2638,12 @@
       turnCount = prevState.turnCount || 0;
       gameOver = false;
       winningCells = [];
-      lastMoveInfo = null;
+      reviewIndex = -1;
+      const latestSnap = reviewSnapshots[reviewSnapshots.length - 1];
+      lastMoveInfo = latestSnap ? latestSnap.moveInfo : null;
       lastWarnedTurnKey = '';
       document.getElementById('resultBanner').classList.add('hidden');
+      document.getElementById('reviewControlsBar').classList.add('hidden');
 
       renderBoard();
       updateUI();
@@ -2496,9 +2653,45 @@
         updateUI();
         localCpuTimeout = setTimeout(() => {
           makeLocalCpuMove();
-        }, 450);
+        }, cpuDelayMs);
       }
     };
+
+    window.stepReview = function(delta) {
+      if (!gameOver || reviewSnapshots.length === 0) return;
+      const nextIdx = Math.max(0, Math.min(reviewSnapshots.length - 1, reviewIndex + delta));
+      jumpReviewStep(nextIdx);
+    };
+
+    window.jumpReviewStep = function(targetIdx) {
+      if (!gameOver || reviewSnapshots.length === 0) return;
+      const idx = targetIdx < 0 ? reviewSnapshots.length - 1 : Math.max(0, Math.min(reviewSnapshots.length - 1, targetIdx));
+      reviewIndex = idx;
+      const snap = reviewSnapshots[idx];
+      board = snap.board.map(row => [...row]);
+      shieldBoard = snap.shieldBoard.map(row => [...row]);
+      lastMoveInfo = snap.moveInfo;
+      winningCells = snap.winningCells || [];
+      renderBoard();
+      updateReviewControlsUI();
+    };
+
+    function updateReviewControlsUI() {
+      const bar = document.getElementById('reviewControlsBar');
+      if (!gameOver || appMode !== 'local' || reviewSnapshots.length <= 1) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      const totalMoves = reviewSnapshots.length - 1;
+      const snap = reviewSnapshots[reviewIndex] || reviewSnapshots[totalMoves];
+      document.getElementById('reviewStepLabel').textContent = `📜 ${snap.desc} (${reviewIndex}/${totalMoves}手)`;
+
+      document.getElementById('reviewStartBtn').disabled = reviewIndex <= 0;
+      document.getElementById('reviewPrevBtn').disabled = reviewIndex <= 0;
+      document.getElementById('reviewNextBtn').disabled = reviewIndex >= totalMoves;
+      document.getElementById('reviewEndBtn').disabled = reviewIndex >= totalMoves;
+    }
 
     function triggerSpecialWarningEffect(specialType) {
       const meta = SPECIAL_META[specialType];
@@ -2517,6 +2710,7 @@
         'flash-shield',
         'flash-roulette',
         'flash-othello',
+        'flash-knight',
         'flash-reverse'
       );
       void container.offsetWidth;
@@ -2554,7 +2748,21 @@
       const magnetSet = new Set((animInfo?.magnetCoords || []).map(pos => `${pos.r},${pos.c}`));
       const rouletteSet = new Set((animInfo?.rouletteCoords || []).map(pos => `${pos.r},${pos.c}`));
       const othelloSet = new Set((animInfo?.othelloCoords || []).map(pos => `${pos.r},${pos.c}`));
+      const knightSet = new Set((animInfo?.knightCoords || []).map(pos => `${pos.r},${pos.c}`));
       const placedPos = animInfo?.placed || lastMoveInfo?.placed || null;
+
+      // 直前の手で変化した全マスを特定（次の人が置くとlastMoveInfoが更新されて切り替わる）
+      const activeMove = animInfo || lastMoveInfo;
+      const changedCoordsSet = new Set([
+        ...(activeMove?.flipped || []),
+        ...(activeMove?.laserCoords || []),
+        ...(activeMove?.magnetCoords || []),
+        ...(activeMove?.rouletteCoords || []),
+        ...(activeMove?.othelloCoords || []),
+        ...(activeMove?.knightCoords || [])
+      ].map(pos => `${pos.r},${pos.c}`));
+      const blastedCoordsSet = new Set((activeMove?.blastCoords || []).map(pos => `${pos.r},${pos.c}`));
+
       const interactive = canHumanInteractNow();
 
       for (let r = 0; r < BOARD_SIZE; r++) {
@@ -2569,12 +2777,15 @@
           const isWin = winSet.has(`${r},${c}`);
           const isPlaced = animInfo?.placed && animInfo.placed.r === r && animInfo.placed.c === c;
           const isLastPlaced = placedPos && placedPos.r === r && placedPos.c === c && val !== EMPTY;
+          const isLastChanged = changedCoordsSet.has(`${r},${c}`);
+          const isLastBlasted = blastedCoordsSet.has(`${r},${c}`);
           const isFlipped = flippedSet.has(`${r},${c}`);
           const isBlast = blastSet.has(`${r},${c}`);
           const isLaser = laserSet.has(`${r},${c}`);
           const isMagnetMoved = magnetSet.has(`${r},${c}`);
           const isRoulette = rouletteSet.has(`${r},${c}`);
           const isOthello = othelloSet.has(`${r},${c}`);
+          const isKnight = knightSet.has(`${r},${c}`);
           const isShieldNew = animInfo?.shielded && animInfo.shielded.r === r && animInfo.shielded.c === c;
 
           let baseClasses = `w-full h-full rounded-lg sm:rounded-xl flex items-center justify-center font-black transition-all duration-150 relative ${textSizeClass} `;
@@ -2589,12 +2800,21 @@
 
           if (isShielded && val !== EMPTY) baseClasses += ' cell-shielded';
           if (isWin) baseClasses += ' cell-win';
-          if (isLastPlaced && !isWin && !isShielded) baseClasses += ' cell-last-move';
+          if (!isWin && !isShielded) {
+            if (isLastPlaced) {
+              baseClasses += ' cell-last-move';
+            } else if (isLastChanged) {
+              baseClasses += ' cell-last-changed';
+            } else if (isLastBlasted) {
+              baseClasses += ' cell-last-blasted';
+            }
+          }
           if (isBlast) baseClasses += ' anim-bomb';
           if (isLaser) baseClasses += ' anim-laser';
           if (isMagnetMoved) baseClasses += ' anim-magnet';
           if (isRoulette) baseClasses += ' anim-roulette';
           if (isOthello) baseClasses += ' anim-othello';
+          if (isKnight) baseClasses += ' anim-knight';
           if (isShieldNew) baseClasses += ' anim-shield';
           if (animInfo?.reversed && isFlipped) baseClasses += ' anim-reverse';
 
@@ -2617,7 +2837,7 @@
             }
 
             if (isPlaced) span.classList.add('anim-place');
-            if (isFlipped || isLaser || isRoulette || isOthello) span.classList.add('anim-flip');
+            if (isFlipped || isLaser || isRoulette || isOthello || isKnight) span.classList.add('anim-flip');
 
             cell.appendChild(span);
 
@@ -2730,8 +2950,8 @@
       } else if (currentSpecial === SPECIAL_OTHELLO) {
         if (cells[selfIdx]) {
           const previewSpan = document.createElement('span');
-          previewSpan.className = `preview-ghost opacity-45 pointer-events-none ${myColorClass}`;
-          previewSpan.textContent = mySymbol;
+          previewSpan.className = 'preview-ghost text-base sm:text-xl pointer-events-none';
+          previewSpan.textContent = '🎴';
           cells[selfIdx].classList.add('cell-preview-othello');
           cells[selfIdx].appendChild(previewSpan);
         }
@@ -2741,6 +2961,24 @@
             cells[idx].classList.add('cell-preview-othello');
             const nextBadge = document.createElement('span');
             nextBadge.className = 'preview-next-badge absolute top-0.5 right-0.5 text-[9px] sm:text-[10px] font-black leading-none px-1 py-0.5 rounded bg-indigo-600 text-white pointer-events-none shadow-2xs';
+            nextBadge.textContent = mySymbol;
+            cells[idx].appendChild(nextBadge);
+          }
+        }
+      } else if (currentSpecial === SPECIAL_KNIGHT) {
+        if (cells[selfIdx]) {
+          const previewSpan = document.createElement('span');
+          previewSpan.className = `preview-ghost opacity-45 pointer-events-none ${myColorClass}`;
+          previewSpan.textContent = mySymbol;
+          cells[selfIdx].classList.add('cell-preview-knight');
+          cells[selfIdx].appendChild(previewSpan);
+        }
+        for (const pos of getKnightTargets(board, shieldBoard, r, c)) {
+          const idx = pos.r * BOARD_SIZE + pos.c;
+          if (cells[idx]) {
+            cells[idx].classList.add('cell-preview-knight');
+            const nextBadge = document.createElement('span');
+            nextBadge.className = 'preview-next-badge absolute top-0.5 right-0.5 text-[9px] sm:text-[10px] font-black leading-none px-1 py-0.5 rounded bg-teal-600 text-white pointer-events-none shadow-2xs';
             nextBadge.textContent = mySymbol;
             cells[idx].appendChild(nextBadge);
           }
@@ -2784,6 +3022,7 @@
           'cell-preview-shield',
           'cell-preview-roulette',
           'cell-preview-othello',
+          'cell-preview-knight',
           'cell-preview-reverse'
         );
         const ghost = cells[i].querySelector('.preview-ghost');
@@ -2851,6 +3090,7 @@
         'board-danger-shield',
         'board-danger-roulette',
         'board-danger-othello',
+        'board-danger-knight',
         'board-danger-reverse'
       );
 
